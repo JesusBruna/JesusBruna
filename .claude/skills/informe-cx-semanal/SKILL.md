@@ -62,6 +62,10 @@ Sale un `.txt` por estación. Revisá cada uno y ajustá a mano los casos especi
 
 Desde diciembre de 2026 el mail trae también `Ranking YCX red ACA_v2.xlsx`, con el puesto de las 141 estaciones ACA del país (columnas: "APIES / Razón social", "Ranking s/Y-CX Estaciones", "Y-CX Estaciones", "Cantidad comentarios"). Bajalo con `?as=file` y agregá a `resumen.json` los campos `ranking_red` y `ranking_total` de cada estación: así `mails_cx.py` incluye el puesto nacional. Los valores de YPF coinciden con los de `analizar_cx.py`, y sirven para verificarlo.
 
+### Capacitación +YPF (entrenamiento)
+
+El mail trae `Entrenamiento de la red ACA.xlsx` (hoja `Datos`: Región, Apies, DNI, Nombre y Apellido, Rol/Función, Formación a Realizar, Progreso). Bajalo con `?as=file` y armá `datos/cx_$F/entrenamiento.json`: por estación, cursos asignados, completos, % y el detalle de quién tiene cursos "No Completado". Pasalo a `mails_cx.py` con `--entrenamiento datos/cx_$F/entrenamiento.json`: cada mail suma un párrafo con el avance y la lista de personas con cursos pendientes, y pide avisar si alguien ya no trabaja en la estación. No pongas el DNI en los mails.
+
 ### Ranking de regiones (gestores de calidad)
 
 `references/gestores.csv` tiene las 141 estaciones ACA con APIES, CR, divisional, gestor de calidad y nombre (base que pasó Jesús el 09/12/2026; coincide con el ranking de YPF). Si cambia un gestor o una estación, actualizá ese archivo.
