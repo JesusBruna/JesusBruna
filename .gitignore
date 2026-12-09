@@ -2,3 +2,6 @@
 datos/cx_*/
 informes/cx_*/
 datos/reclasif_*.json
+datos/cx_historial.csv
+datos/cx_red_pdf.csv
+datos/reclasif_enviados.csv

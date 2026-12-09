@@ -81,7 +81,7 @@ Trae KPIs, ranking con objetivo y 30 días, alertas, canales región contra red,
    - qué quedó en Borradores.
    Si hay historial, sumá la variación semanal.
 3. Marcá el mail de Fernando con la categoría `Procesado CX` (`outlook_modify_labels`).
-4. **Commit y push solo de `datos/cx_historial.csv`, `datos/cx_red_pdf.csv` y `datos/reclasif_enviados.csv`.** `datos/cx_*/`, `datos/reclasif_*.json` e `informes/cx_*/` tienen comentarios y contactos de clientes (YPF-Privado) y están en `.gitignore`: no los subas.
+4. **No subas datos al repositorio.** `datos/` (historiales, reclasificaciones) e `informes/cx_*/` son YPF-Privado y están en `.gitignore`: el usuario pidió no subirlos. Solo se commitean cambios de la skill (scripts y este archivo).
 5. Mandale al usuario el Excel del informe y el de reclasificación con `SendUserFile`, y resumile en el chat: región, alertas y dónde está cada cosa.
 
 ## Modo semanal (tarea programada)
