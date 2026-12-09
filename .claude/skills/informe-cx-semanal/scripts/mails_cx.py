@@ -42,7 +42,41 @@ def lista(xs):
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
 
 
-def mail(a, m, res, n_reclasif=0, excluir=()):
+CURSO = {
+    "APP YPF: conocé, usá y recomendá": "App YPF",
+    "Limpieza de Sanitarios: pautas y procedimientos": "Limpieza de sanitarios",
+    "Experiencia del Cliente: de la percepción a la acción": "Experiencia del cliente",
+    "EXPERTOS EN CAFÉ": "Expertos en café",
+    "PREVENCIÓN DE LA CONTAMINACION EN TIENDA": "Prevención de la contaminación en tienda",
+    "GESTIÓN Y PREVENCIÓN DE LA CONTAMINACIÓN EN TANQUES DE VEHÍCULOS": "Contaminación en tanques de vehículos",
+    "CONTAMINACION EN TANQUE DE VEHICULO": "Contaminación en tanque de vehículo",
+    "GESTIÓN DE SANITARIOS": "Gestión de sanitarios",
+    "SANITARIOS: NUEVO PROTOCOLO DE LIMPIEZA": "Sanitarios: nuevo protocolo",
+    "RÖD LUBRICANTES PARA MOTOS": "RÖD lubricantes para motos",
+    "COMUNICACIÓN & VENTA -  PLAYA": "Comunicación y venta en playa",
+    "COMUNICACIÓN & VENTA – TIENDA": "Comunicación y venta en tienda",
+    "COMUNICACIÓN & VENTA - BOXES": "Comunicación y venta en boxes",
+    "APRENDIZAJE PLUS TERCERA TEMPORADA: COMUNICACIÓN EFECTIVA & NEGOCIACIÓN": "Aprendizaje Plus: comunicación y negociación",
+}
+
+
+def parrafo_entrenamiento(t):
+    """Texto de capacitación +YPF para una estación (dict de entrenamiento.json)."""
+    if not t or not t.get("asignados"):
+        return []
+    if t["pend_cursos"] == 0:
+        return [f"En capacitación +YPF están al 100%: completaron los {t['asignados']} cursos asignados. ¡Excelente!", ""]
+    L = [f"En capacitación +YPF llevan {f(t['pct'])}% ({t['completos']} de {t['asignados']} cursos). "
+         f"Queda{'n' if t['pend_cursos'] > 1 else ''} {t['pend_cursos']} curso{'s' if t['pend_cursos'] > 1 else ''} pendiente{'s' if t['pend_cursos'] > 1 else ''} "
+         f"de {t['pend_personas']} persona{'s' if t['pend_personas'] > 1 else ''}:"]
+    for p in t["detalle"]:
+        cur = ", ".join(CURSO.get(c.strip(), c.strip().capitalize()) for c in p["cursos"])
+        L.append(f"- {p['nombre']} ({p['rol'].lower().replace(' aca', ' ACA')}): {cur}")
+    L += ["Les pido que los completen lo antes posible. Si alguno ya no trabaja en la estación, avísenme para pedir la baja.", ""]
+    return L
+
+
+def mail(a, m, res, n_reclasif=0, excluir=(), ent=None):
     obj = res["objetivo"]
     fecha = "/".join(res["fecha_datos"].split("-")[::-1][:2])
     nom = m["nombre"]
@@ -129,6 +163,7 @@ def mail(a, m, res, n_reclasif=0, excluir=()):
     if pos:
         L += [f"Y para cerrar con algo lindo, un cliente escribió hace poco: \"{' '.join(pos[0]['texto'].split())}\". ¡Felicitaciones al equipo!", ""]
 
+    L += parrafo_entrenamiento(ent)
     L += ["Cualquier cosa me avisan.", "", "Saludos,", "Jesús"]
     return "\n".join(L)
 
@@ -140,6 +175,9 @@ def main():
     out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
     rec = {}
     prop = {}
+    ent = {}
+    if "--entrenamiento" in sys.argv:
+        ent = json.load(open(sys.argv[sys.argv.index("--entrenamiento") + 1], encoding="utf-8"))["estaciones"]
     if "--reclasif" in sys.argv and "--xlsx" in sys.argv:
         import pandas as pd
         prop = json.load(open(sys.argv[sys.argv.index("--reclasif") + 1], encoding="utf-8"))
@@ -149,7 +187,7 @@ def main():
         rec = df.Apies.astype(int).astype(str).value_counts().to_dict()
     todos = []
     for a, m in sorted(res["estaciones"].items(), key=lambda kv: kv[1]["puesto"]):
-        txt = mail(a, m, res, rec.get(a, 0), set(prop))
+        txt = mail(a, m, res, rec.get(a, 0), set(prop), ent.get(a))
         nombre = m["nombre"].replace("ACA ", "").replace(" ", "_").replace("(", "").replace(")", "").replace(".", "")
         (out / f"{a}_{nombre}.txt").write_text(txt, encoding="utf-8")
         todos.append(txt)
