@@ -57,6 +57,8 @@ def mail(a, m, res, n_reclasif=0, excluir=()):
         p += f"En el acumulado del año están en {f(acum)}%, arriba del {obj}% que pide YPF, y quedan en el puesto {m['puesto']} de las {tot} estaciones de la región."
     else:
         p += f"En el acumulado del año están en {f(acum)}%, todavía debajo del {obj}% que pide YPF, y quedan en el puesto {m['puesto']} de las {tot} estaciones de la región."
+    if m.get("ranking_red"):
+        p += f" En el ranking de YPF de las {m['ranking_total']} estaciones ACA del país están en el puesto {m['ranking_red']}."
     L += [p, ""]
 
     # párrafo 2: último mes

@@ -58,6 +58,10 @@ Sale un `.txt` por estación. Revisá cada uno y ajustá a mano los casos especi
 
 **Superposición con otra tarea:** la tarea programada de los lunes "Informes IM – análisis y borradores por estación" ya arma borradores por estación, con destinatarios, para las **14 estaciones propias** a partir de los informes individuales de `informes.im@ypf.com`. Por defecto, esta skill hace los mails por estación **solo para las 11 del NEA** (Posadas, Corrientes, Bernardo de Irigoyen, Clorinda, Eldorado, Formosa, Ingeniero Juárez, Roque Sáenz Peña, Itá Ibaté, Puerto Iguazú y Oberá) y la vista regional consolidada para las 25. Si el usuario pide las 25, hacé las 25.
 
+### Ranking nacional de YPF
+
+Desde diciembre de 2026 el mail trae también `Ranking YCX red ACA_v2.xlsx`, con el puesto de las 141 estaciones ACA del país (columnas: "APIES / Razón social", "Ranking s/Y-CX Estaciones", "Y-CX Estaciones", "Cantidad comentarios"). Bajalo con `?as=file` y agregá a `resumen.json` los campos `ranking_red` y `ranking_total` de cada estación: así `mails_cx.py` incluye el puesto nacional. Los valores de YPF coinciden con los de `analizar_cx.py`, y sirven para verificarlo.
+
 ### Informe visual (HTML + PDF)
 
 ```bash
@@ -82,6 +86,6 @@ Trae KPIs, ranking con objetivo y 30 días, alertas, canales región contra red,
 
 ## Modo semanal (tarea programada)
 
-La tarea de los miércoles busca en la carpeta `FERNANDO CANCELMO` un mail nuevo con asunto que contenga "Informe semanal | Reporte CX" y sin la categoría `Procesado CX`.
+La tarea de los miércoles y viernes busca en **todas las carpetas** (no solo `FERNANDO CANCELMO`: a veces el mail queda en la Bandeja de entrada) un mail de `Fernando_Cancelmo@aca.org.ar` con "Informe semanal" y "Reporte CX" en el asunto, recibido en los últimos 10 días y sin la categoría `Procesado CX`. Usá `outlook_email_search` con `sender` y `query`, sin `folderName`.
 - **Si hay:** leé los dos PDF y anotá los números de la red en `datos/cx_red_pdf.csv` (fecha del reporte, Y-CX acumulado, 30 días, canales, negativos 30 días, cursada). Dejá un borrador para Jesús, "Llegó el informe CX semanal (datos al dd/mm)", con esos números contra la semana anterior y el pedido: "Subime el Excel 'Comentarios CX red ACA.xlsx' en la conversación para armar el análisis de la región". No marques `Procesado CX` hasta hacer el análisis completo.
 - **Si no hay:** terminá sin hacer nada.
