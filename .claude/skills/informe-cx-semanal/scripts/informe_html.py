@@ -230,6 +230,26 @@ if rec_impacto:
                           for a in sorted(rec_por_est, key=lambda a: -(rec_impacto[a][1]-rec_impacto[a][0])) if rec_impacto[a][1]-rec_impacto[a][0] >= 0.3)
                 + "</div></section>")
 
+
+reg_html = ""
+if opt("--regiones") and Path(opt("--regiones")).exists():
+    RG = json.load(open(opt("--regiones"), encoding="utf-8"))
+    fr, pos = [], 0
+    for r in RG["gestores"]:
+        comb = r.get("combinada")
+        if not comb:
+            pos += 1
+        mine = comb or "Bruna" in r["gestor"]
+        cls = ' class="me"' if mine else ""
+        fr.append(f'<tr{cls}><td class="num muted">{"" if comb else pos}</td><td>{e(r["gestor"])}</td><td>{e(r["divisional"])}</td>'
+                  f'<td class="num">{r["estaciones"]}</td><td class="num {"ok" if r["ycx_acum"]>=OBJ else "bad"}">{f(r["ycx_acum"])}</td>'
+                  f'<td class="num">{f(r["ycx_30d"])}</td><td class="num">{r["en_objetivo"]} de {r["estaciones"]}</td></tr>')
+    fd = "".join(f'<tr><td>{e(r["divisional"])}</td><td class="num">{r["estaciones"]}</td><td class="num {"ok" if r["ycx_acum"]>=OBJ else "bad"}">{f(r["ycx_acum"])}</td><td class="num">{f(r["ycx_30d"])}</td></tr>' for r in RG["divisionales"])
+    reg_html = (f'<h2 class="pb">Ranking de regiones (gestores de calidad)</h2><div class="rg"><div class="tbl"><table><thead><tr><th class="num">#</th><th>Gestor</th><th>Divisional</th>'
+                f'<th class="num">Est.</th><th class="num">Acum.</th><th class="num">30 d</th><th class="num">En 80%+</th></tr></thead><tbody>{"".join(fr)}</tbody></table></div>'
+                f'<div class="tbl"><table><thead><tr><th>Divisional</th><th class="num">Est.</th><th class="num">Acum.</th><th class="num">30 d</th></tr></thead><tbody>{fd}</tbody></table></div></div>'
+                f'<p class="muted small">Red ACA: {f(RG["red"]["ycx_acum"])}%. La fila sin número suma las 25 estaciones de la región (Bruna + Cortés) y no entra en la numeración.</p>')
+
 evol = svg_evol()
 evol_html = ""
 if evol:
@@ -276,7 +296,7 @@ table{{border-collapse:collapse;width:100%;font-size:12.5px}}th,td{{padding:6px 
 th{{position:sticky;top:0;background:var(--surface);color:var(--t2);font-weight:600;font-size:11.5px}}
 td.wrap{{white-space:normal;min-width:110px}}td.num,th.num{{text-align:right;font-variant-numeric:tabular-nums}}
 td.ok{{color:var(--goodtxt)}}td.bad{{color:var(--crittxt);background:var(--critbg)}}.ico{{font-size:9px;margin-right:4px}}
-td.up{{color:var(--goodtxt)}}td.down{{color:var(--crittxt)}}
+div.rg{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}}@media print{{div.rg{{grid-template-columns:1.7fr 1fr}}}}tr.me td{{font-weight:600;background:var(--grid)}}td.up{{color:var(--goodtxt)}}td.down{{color:var(--crittxt)}}
 .chips{{display:flex;flex-wrap:wrap;gap:8px}}.chip{{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px}}
 footer{{margin-top:32px;color:var(--t3);font-size:11.5px}}
 @media print{{.grid2{{grid-template-columns:1fr 1fr 1fr}}.rank svg{{max-width:600px;margin:0 auto}}.kpi .n{{font-size:24px}}h2{{margin:14px 0 8px}}.pb{{break-before:page}}table{{font-size:11px}}th,td{{padding:3px 5px}}body{{background:#fff}}.wrap{{padding:0}}.card,.kpi,.alert,.tbl{{break-inside:avoid}}section{{break-inside:auto}}th{{position:static}}}}
@@ -305,6 +325,7 @@ footer{{margin-top:32px;color:var(--t3);font-size:11.5px}}
 {evol_html}
 </div>
 
+{reg_html}
 <h2 class="pb">Detalle por estación</h2>
 <div class="tbl"><table><thead><tr><th class="num">#</th><th>Estación</th><th class="num">Acum.</th><th class="num">30 d</th><th class="num">Tend.</th>
 <th class="num">Google</th><th class="num">App</th><th class="num">NPS</th><th class="num">QR</th><th class="num">Coment.</th><th class="num">Neg. 30 d</th>

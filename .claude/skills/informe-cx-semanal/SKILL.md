@@ -62,10 +62,20 @@ Sale un `.txt` por estación. Revisá cada uno y ajustá a mano los casos especi
 
 Desde diciembre de 2026 el mail trae también `Ranking YCX red ACA_v2.xlsx`, con el puesto de las 141 estaciones ACA del país (columnas: "APIES / Razón social", "Ranking s/Y-CX Estaciones", "Y-CX Estaciones", "Cantidad comentarios"). Bajalo con `?as=file` y agregá a `resumen.json` los campos `ranking_red` y `ranking_total` de cada estación: así `mails_cx.py` incluye el puesto nacional. Los valores de YPF coinciden con los de `analizar_cx.py`, y sirven para verificarlo.
 
+### Ranking de regiones (gestores de calidad)
+
+`references/gestores.csv` tiene las 141 estaciones ACA con APIES, CR, divisional, gestor de calidad y nombre (base que pasó Jesús el 09/12/2026; coincide con el ranking de YPF). Si cambia un gestor o una estación, actualizá ese archivo.
+
+```bash
+python3 $SK/ranking_regiones.py "$X" datos/cx_$F/regiones.json
+```
+
+Calcula Y-CX acumulado, últimos 30 días y estaciones en 80%+ por gestor y por divisional, más una fila combinada "Región Bruna (Bruna + Cortés)" con las 25 de `estaciones.json`. Avisa si hay APIES con comentarios sin gestor. Pasá `--regiones datos/cx_$F/regiones.json` a `informe_html.py` (agrega una página con el ranking) y sumá la tabla al borrador del resumen.
+
 ### Informe visual (HTML + PDF)
 
 ```bash
-python3 $SK/informe_html.py datos/cx_$F/resumen.json "informes/cx_$F/Informe CX Region dd-mm.html" --red-pdf datos/cx_red_pdf.csv --reclasif datos/reclasif_$F.json --xlsx "$X"
+python3 $SK/informe_html.py datos/cx_$F/resumen.json "informes/cx_$F/Informe CX Region dd-mm.html" --red-pdf datos/cx_red_pdf.csv --reclasif datos/reclasif_$F.json --xlsx "$X" --regiones datos/cx_$F/regiones.json
 cd informes/cx_$F && NODE_PATH=$(npm root -g) node ../../$SK/html_a_pdf.js "Informe CX Region dd-mm.html" "Informe CX Region dd-mm.pdf"
 ```
 
