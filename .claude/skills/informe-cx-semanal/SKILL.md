@@ -50,6 +50,8 @@ Además agrega una fila por estación a `datos/cx_historial.csv`, que guarda la 
 
 ### Mails por estación
 
+**Estilo:** no agregues consejos operativos sobre cómo manejar la estación, como "Les pido que le pongamos foco: que en los horarios pico haya más gente en la playa…" o "arreglar el compresor es una mejora rápida". Jesús pidió no ponerlos. Los mails cuentan los números, los temas que más se repiten, los comentarios reales y el pedido de calificar en la App YPF.
+
 ```bash
 python3 $SK/mails_cx.py datos/cx_$F/resumen.json informes/cx_$F/mails --reclasif datos/reclasif_$F.json --xlsx "$X"
 ```

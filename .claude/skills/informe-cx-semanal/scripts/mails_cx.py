@@ -123,9 +123,6 @@ def mail(a, m, res, n_reclasif=0, excluir=(), ent=None):
         p = (f"Lo poco negativo que entra tiene que ver con {TEMA.get(t1, t1.lower())} ({tops[0][1]} en el año)" if m["negativos"] <= 20 and arriba else f"Lo que más se repite en los comentarios negativos tiene que ver con {TEMA.get(t1, t1.lower())} ({tops[0][1]} en el año)")
         if len(tops) > 1:
             p += f" y {TEMA.get(tops[1][0], tops[1][0].lower())} ({tops[1][1]})"
-        p += (". Igual no hay que descuidarlo: " if m["negativos"] <= 20 and arriba else ". Les pido que le pongamos foco: ") + CONSEJO.get(t1, "revisar los casos con el equipo")
-        if len(tops) > 1:
-            p += f", y {CONSEJO.get(tops[1][0], '')}"
         L += [p + ".", ""]
 
     negs = [c for c in m.get("neg_recientes", []) if c.get("id") not in excluir][:2]
