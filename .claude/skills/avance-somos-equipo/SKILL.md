@@ -9,7 +9,7 @@ Cada pocos días Gestión Operativa manda el avance de altas de socios hechas po
 
 1. una **ficha para WhatsApp**: imagen PNG vertical (1080 px de ancho) con el avance contra la meta, la proyección, el ranking, dónde poner el foco y el semáforo de todas las estaciones. Es la entrega principal: el usuario la comparte desde el celular;
 2. una **ficha interactiva tipo banner** (dashboard de Claude) con el mismo avance, una ficha por estación que se abre al tocarla, la evolución mensual y el ranking de divisionales;
-3. solo si el usuario lo pide, un **borrador de mail en Outlook** con el análisis en texto, sin destinatarios.
+3. un **borrador de mail en Gmail** con la ficha de la divisional en el cuerpo y un PDF con la ficha de cada estación (altas, proyección, últimos 12 meses y vendedores).
 
 El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`) y el link de la ficha, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
 
@@ -78,10 +78,23 @@ node $SK/render_png.js <scratchpad>/est.html <scratchpad>/<Estacion>_<AAAA-MM-DD
 
 Muestra altas vs meta, proyección, promedio de 6 meses, puesto en la divisional (por % de avance), un mensaje según cómo viene, las altas de los últimos 12 meses con la línea de la meta actual y los vendedores con sus altas de los últimos 6 meses. Trae nombres de empleados: es para el concesionario de esa estación. Entregásela con SendUserFile y guardala solo en el scratchpad, nunca en el repo.
 
-## Paso 5 (opcional): borrador de mail
+## Paso 5: borrador de mail con las fichas (Gmail)
 
-Solo si el usuario lo pide. `outlook_create_draft` con `bodyType: "html"`, el contenido de `mail.html` y asunto `Avance Somos Equipo IV – Divisional <nombre> – al <dd/mm>` (o `Cierre <mes> ...`). Outlook rechaza `style`, `class`, `border` y `colspan`; `mail.html` ya viene sin eso, y los semáforos van como 🟢🟡🔴. No pongas destinatarios salvo que el usuario los diga, y nunca lo envíes sin su confirmación.
+Outlook no acepta imágenes ni adjuntos en borradores creados desde acá, así que el borrador va en **Gmail** (`mcp__Gmail__create_draft`).
+
+1. Fichas de todas las estaciones, en JPG (más livianas) y unidas en un PDF:
+   ```bash
+   python3 -I $SK/fichas_estaciones.py <concesionarios.xlsx> <scratchpad>/fichas --dia <día> [--cierre] [--divisional ROS]
+   node $SK/render_png.js <scratchpad>/wa.html <scratchpad>/fichas/00_Divisional.jpg
+   python3 -I $SK/unir_pdf.py <scratchpad>/fichas/Fichas_estaciones_<Divisional>_<dd-mm>.pdf <scratchpad>/fichas/[0-9][0-9]_*.jpg   # sin la 00_
+   ```
+   Mirá al menos una ficha con altas y una en cero antes de seguir.
+2. `create_draft` con `htmlBody` (saludo, resumen de 3–4 líneas, `<img src="cid:att0" width="540">`, una línea sobre el PDF) y `attachments`: primero la ficha divisional con `inline: true`, después el PDF. Cada adjunto va como referencia de archivo, `sha256:<hash>:<ruta absoluta>` (sacá el hash con `sha256sum`). Límites: hasta 10 adjuntos por mail y 25 MB en total, por eso las estaciones van en un solo PDF.
+3. Gmail exige un destinatario para adjuntar por referencia: si el usuario no dijo a quién va, poné su propia dirección de Gmail como destinatario provisorio y avisale que la cambie. Nunca lo envíes.
+4. Las fichas de estación traen nombres de empleados: quedan en el scratchpad, no en el repo.
+
+Solo si el usuario pide el mail en Outlook, usá `outlook_create_draft` con `mail.html` (sin imágenes ni adjuntos; Outlook rechaza `style`, `class`, `border` y `colspan`).
 
 ## Qué contarle al usuario
 
-En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, la imagen para WhatsApp y el link de la ficha (y del borrador si lo armaste). Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
+En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, la imagen para WhatsApp, el link de la ficha interactiva y el link del borrador de Gmail. Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
