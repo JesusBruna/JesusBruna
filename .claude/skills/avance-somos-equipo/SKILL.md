@@ -67,6 +67,17 @@ node $SK/render_png.js <scratchpad>/wa.html <repo>/somos-equipo/whatsapp/<Divisi
 
 Mirá la imagen antes de entregarla (que no se corte ningún nombre ni número). Mandásela al usuario con SendUserFile y guardala en el repo. Desde esta sesión no hay acceso a WhatsApp: el usuario la comparte desde el celular (mantener apretada la imagen → Compartir → WhatsApp). Si en algún momento la sesión tiene la computadora del usuario conectada con WhatsApp Desktop, se puede preparar el envío con computer use, pero el usuario confirma cada envío.
 
+### Ficha de una estación
+
+Si el usuario pide la ficha de una estación (para mandársela al concesionario), buscá su CC en `estaciones.csv`/hoja Metas y corré:
+
+```bash
+python3 -I $SK/ficha_estacion.py <concesionarios.xlsx> <scratchpad>/est.html --cc <CC> --dia <día> [--cierre] [--divisional ROS]
+node $SK/render_png.js <scratchpad>/est.html <scratchpad>/<Estacion>_<AAAA-MM-DD>.png
+```
+
+Muestra altas vs meta, proyección, promedio de 6 meses, puesto en la divisional (por % de avance), un mensaje según cómo viene, las altas de los últimos 12 meses con la línea de la meta actual y los vendedores con sus altas de los últimos 6 meses. Trae nombres de empleados: es para el concesionario de esa estación. Entregásela con SendUserFile y guardala solo en el scratchpad, nunca en el repo.
+
 ## Paso 5 (opcional): borrador de mail
 
 Solo si el usuario lo pide. `outlook_create_draft` con `bodyType: "html"`, el contenido de `mail.html` y asunto `Avance Somos Equipo IV – Divisional <nombre> – al <dd/mm>` (o `Cierre <mes> ...`). Outlook rechaza `style`, `class`, `border` y `colspan`; `mail.html` ya viene sin eso, y los semáforos van como 🟢🟡🔴. No pongas destinatarios salvo que el usuario los diga, y nunca lo envíes sin su confirmación.
