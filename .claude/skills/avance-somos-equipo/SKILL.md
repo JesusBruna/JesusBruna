@@ -7,10 +7,11 @@ description: Analiza los avances y cierres mensuales de nuevas asociaciones del 
 
 Cada pocos días Gestión Operativa manda el avance de altas de socios hechas por los concesionarios, y a principio de mes el cierre del mes anterior. Fernando Cancelmo lo reenvía al usuario. Con eso esta skill produce, para la divisional que pida el usuario (por defecto Rosario):
 
-1. una **ficha interactiva tipo banner** (dashboard de Claude) con el avance contra la meta, la proyección, una ficha por estación, la evolución mensual y el ranking de divisionales;
-2. un **borrador de mail en Outlook** con el mismo análisis en texto, sin destinatarios, para que el usuario lo revise y lo mande.
+1. una **ficha para WhatsApp**: imagen PNG vertical (1080 px de ancho) con el avance contra la meta, la proyección, el ranking, dónde poner el foco y el semáforo de todas las estaciones. Es la entrega principal: el usuario la comparte desde el celular;
+2. una **ficha interactiva tipo banner** (dashboard de Claude) con el mismo avance, una ficha por estación que se abre al tocarla, la evolución mensual y el ranking de divisionales;
+3. solo si el usuario lo pide, un **borrador de mail en Outlook** con el análisis en texto, sin destinatarios.
 
-El usuario es coordinador comercial y no programador. Entregale siempre el link de la ficha y el borrador, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
+El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`) y el link de la ficha, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
 
 ## Paso 1: encontrar el último mail
 
@@ -57,10 +58,19 @@ Hay una ficha por divisional en `fichas.json` (slug y url). Reutilizala para que
 
 La página es `ficha/index.html` de esta skill, y toma todo de los datos (divisional, fecha, mes, si es cierre). No hace falta tocarla para un corte nuevo. Si la cambiás, respetá las reglas del tipo Data (`<meta name="dash-one-writer">`, lo que depende de datos va en elementos `data-draw`, cada `<script>` tiene su propio scope y lo compartido va en `window`) y volvé a subir `files/index.html` a todas las fichas de `fichas.json`.
 
-## Paso 4: borrador de mail
+## Paso 4: ficha para WhatsApp
 
-`outlook_create_draft` con `bodyType: "html"`, el contenido de `mail.html` y asunto `Avance Somos Equipo IV – Divisional <nombre> – al <dd/mm>` (o `Cierre <mes> ...`). Outlook rechaza `style`, `class`, `border` y `colspan`; `mail.html` ya viene sin eso, y los semáforos van como 🟢🟡🔴. No pongas destinatarios salvo que el usuario los diga, y nunca lo envíes sin su confirmación.
+```bash
+python3 -I $SK/ficha_whatsapp.py <salida> <scratchpad>/wa.html
+node $SK/render_png.js <scratchpad>/wa.html <repo>/somos-equipo/whatsapp/<Divisional>_<AAAA-MM-DD>.png
+```
+
+Mirá la imagen antes de entregarla (que no se corte ningún nombre ni número). Mandásela al usuario con SendUserFile y guardala en el repo. Desde esta sesión no hay acceso a WhatsApp: el usuario la comparte desde el celular (mantener apretada la imagen → Compartir → WhatsApp). Si en algún momento la sesión tiene la computadora del usuario conectada con WhatsApp Desktop, se puede preparar el envío con computer use, pero el usuario confirma cada envío.
+
+## Paso 5 (opcional): borrador de mail
+
+Solo si el usuario lo pide. `outlook_create_draft` con `bodyType: "html"`, el contenido de `mail.html` y asunto `Avance Somos Equipo IV – Divisional <nombre> – al <dd/mm>` (o `Cierre <mes> ...`). Outlook rechaza `style`, `class`, `border` y `colspan`; `mail.html` ya viene sin eso, y los semáforos van como 🟢🟡🔴. No pongas destinatarios salvo que el usuario los diga, y nunca lo envíes sin su confirmación.
 
 ## Qué contarle al usuario
 
-En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, el link de la ficha y del borrador. Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
+En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, la imagen para WhatsApp y el link de la ficha (y del borrador si lo armaste). Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
