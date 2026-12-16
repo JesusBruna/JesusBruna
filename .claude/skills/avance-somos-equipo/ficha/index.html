@@ -1,0 +1,339 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.se-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.se-banner{position:relative;overflow:hidden;border-radius:calc(var(--cds-radius)*2);padding:var(--cds-pad-xl);background:linear-gradient(120deg,#123a73 0%,#1f5fae 60%,#2f86d6 100%);color:#fff}
+.se-banner::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.se-eyebrow{font-size:var(--cds-font-size-caption);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin:0}
+.se-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(24px,4vw,36px);margin:6px 0 var(--cds-gap-md);line-height:1.15}
+.se-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md)}
+.se-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.se-kpi-l{font-size:var(--cds-font-size-caption);opacity:.85}
+.se-kpi-v{font-family:var(--font-anthropic-serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.se-kpi-s{font-size:var(--cds-font-size-caption);opacity:.8;margin-top:2px}
+.se-prog{margin-top:var(--cds-gap-lg)}
+.se-prog-top{display:flex;justify-content:space-between;font-size:var(--cds-font-size-caption);opacity:.9;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.se-bar{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.18);overflow:visible}
+.se-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#ffd166;width:0}
+.se-bar-mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
+.se-bar-mark span{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.9}
+.se-lead{margin:calc(var(--cds-gap-lg) + 14px) 0 0;font-size:var(--cds-font-size-body);line-height:1.5;max-width:70ch}
+.se-lead b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.se-bar-fill{transition:width var(--cds-dur-slow) var(--cds-ease-out)}}
+.se-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--cds-gap-md);flex-wrap:wrap}
+.se-sec-h h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.se-chips{display:flex;gap:6px;flex-wrap:wrap}
+.se-chip{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:5px 12px;font-size:var(--cds-font-size-caption);cursor:pointer;font-family:inherit}
+.se-chip.is-on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.se-chip i{font-style:normal;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.se-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md);min-height:120px}
+.se-f{position:relative;text-align:left;font-family:inherit;color:inherit;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);cursor:pointer;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--st)}
+.se-f:hover{box-shadow:var(--cds-shadow-popover)}
+.se-f.is-open{grid-column:1/-1}
+.se-f-n{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-body)}
+.se-f-c{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.se-f-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.se-f-v{font-family:var(--font-anthropic-serif);font-size:28px;font-variant-numeric:tabular-nums}
+.se-f-v small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.se-pill{font-size:11px;font-weight:var(--cds-font-weight-medium);color:#fff;background:var(--st);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.se-mini{height:6px;border-radius:999px;background:var(--cds-chart-grid);overflow:hidden}
+.se-mini>div{height:100%;background:var(--st);border-radius:999px}
+.se-spark{width:100%;height:42px;display:block}
+.se-f.is-open .se-spark{max-width:340px}
+.se-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-sm);margin-top:4px}
+.se-det div{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.se-det b{display:block;font-size:var(--cds-font-size-body);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.se-det p{grid-column:1/-1;margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg)}
+.se-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
+.se-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.se-card h3{margin:0 0 4px;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.se-card .se-sub{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.se-chart{position:relative;min-height:220px}
+.se-chart svg{display:block;width:100%}
+.se-chart text{fill:var(--cds-text-secondary);font-size:11px}
+.se-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap;opacity:0}
+.se-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.se-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.se-legend > span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.se-empty{grid-column:1/-1;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="se-wrap">
+  <section class="se-banner" id="banner" data-embeddable>
+    <p class="se-eyebrow">Somos Equipo IV · Divisional <span data-draw="c-div" data-source="corte" data-field="divisional" data-row="0">—</span> · ingresos al <span data-draw="c-fecha" data-source="corte" data-field="fecha_corte" data-row="0">—</span></p>
+    <h1 class="se-title">Avance de nuevas asociaciones — <span data-draw="c-mes" data-source="corte" data-field="mes_nombre" data-row="0">—</span></h1>
+    <div class="se-hero">
+      <div class="se-kpi" id="kpi-dic"><div class="se-kpi-l">Asociaciones del mes</div><div class="se-kpi-v dash-skeleton" data-draw="k-dic" data-source="resumen" data-field="actual" data-row="0">—</div><div class="se-kpi-s">al <span data-draw="c-fecha2" data-source="corte" data-field="fecha_corte" data-row="0">—</span></div></div>
+      <div class="se-kpi" id="kpi-meta"><div class="se-kpi-l">Meta del mes</div><div class="se-kpi-v dash-skeleton" data-draw="k-meta" data-source="resumen" data-field="meta" data-row="0">—</div><div class="se-kpi-s">suma de metas por estación</div></div>
+      <div class="se-kpi" id="kpi-proy"><div class="se-kpi-l">Proyección de cierre</div><div class="se-kpi-v dash-skeleton" data-draw="k-proy" data-source="resumen" data-field="proyeccion" data-row="0">—</div><div class="se-kpi-s">al ritmo de lo que va del mes</div></div>
+      <div class="se-kpi" id="kpi-rank"><div class="se-kpi-l">Ranking país</div><div class="se-kpi-v dash-skeleton" data-draw="k-rank" data-source="resumen" data-field="ranking" data-row="0">—</div><div class="se-kpi-s">entre 8 divisionales, este mes</div></div>
+    </div>
+    <div class="se-prog" id="progreso">
+      <div class="se-prog-top"><span>Avance vs meta: <b data-draw="k-av" data-source="resumen" data-field="avance" data-row="0">—</b></span><span>Mes transcurrido: <b data-draw="k-mes">—</b></span></div>
+      <div class="se-bar" data-draw="barra" role="img" aria-label="Avance contra la meta del mes"></div>
+    </div>
+    <p class="se-lead se-cierre" id="lectura-cierre" data-read lang="es" hidden>Mes cerrado: faltaron <b data-draw="k-falta2" data-source="resumen" data-field="falta" data-row="0">—</b> altas para la meta. Cumplieron <b data-draw="k-cumplen2" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero2" data-source="resumen" data-field="en_cero" data-row="0">—</b> no registraron altas.</p>
+    <p class="se-lead se-curso" id="lectura" data-read lang="es">Para llegar a la meta faltan <b data-draw="k-falta" data-source="resumen" data-field="falta" data-row="0">—</b> altas en los <b data-draw="k-dias">—</b> días que quedan, unas <b data-draw="k-xdia" data-source="resumen" data-field="por_dia" data-row="0">—</b> por día. Ya cumplieron <b data-draw="k-cumplen" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero" data-source="resumen" data-field="en_cero" data-row="0">—</b> todavía no registran altas este mes.</p>
+  </section>
+
+  <section id="estaciones">
+    <div class="se-sec-h">
+      <h2>Fichas por estación</h2>
+      <div class="se-chips" role="group" aria-label="Filtrar estaciones">
+        <button class="se-chip is-on" data-f="todas" aria-pressed="true">Todas<i data-draw="n-todas"></i></button>
+        <button class="se-chip" data-f="ok" aria-pressed="false">Cumplieron<i data-draw="n-ok"></i></button>
+        <button class="se-chip" data-f="curso" aria-pressed="false">En curso<i data-draw="n-curso"></i></button>
+        <button class="se-chip" data-f="cero" aria-pressed="false">Sin altas<i data-draw="n-cero"></i></button>
+      </div>
+    </div>
+    <div class="se-legend"><span style="--c:var(--color-ok)">Meta cumplida</span><span style="--c:var(--color-warn)">50% o más</span><span style="--c:var(--color-bad)">Menos del 50%</span><span style="--c:transparent">Tocá una ficha para ver el detalle · barras: <span data-draw="c-rango">—</span></span></div>
+    <div class="se-grid dash-skeleton" data-draw="fichas" data-source="estaciones"></div>
+  </section>
+
+  <div class="se-two">
+    <section class="se-card" id="evolucion" data-embeddable>
+      <h3>Evolución mensual de la Divisional</h3>
+      <p class="se-sub">Asociaciones por mes en el año. El último mes, al <span data-draw="c-fecha3" data-source="corte" data-field="fecha_corte" data-row="0">—</span>.</p>
+      <div class="se-chart" data-draw="evol" data-source="mensual"></div>
+    </section>
+    <section class="se-card" id="ranking" data-embeddable>
+      <h3>Ranking de divisionales del mes</h3>
+      <p class="se-sub">Asociaciones de concesionarios al <span data-draw="c-fecha4" data-source="corte" data-field="fecha_corte" data-row="0">—</span>.</p>
+      <div class="se-chart" data-draw="rank" data-source="divisionales"></div>
+    </section>
+  </div>
+
+  <p class="se-foot" id="notas">Fuente: «SOMOS EQUIPO IV – Informe concesionarios» de Gestión Operativa. El total de la Divisional incluye <span data-draw="k-sinmeta" data-source="resumen" data-field="sin_meta" data-row="0">—</span> altas de concesionarios sin meta asignada, que no figuran en las fichas: <span data-draw="c-sinmeta" data-source="corte" data-field="sin_meta_detalle" data-row="0">—</span>.</p>
+</div>
+
+<script>
+window.SE = { filtro: 'todas', abierta: null };
+window.SE.corte = () => { const c = dash.data('corte'); return c.status === 'ok' && c.data[0] ? c.data[0] : null; };
+const num = (v) => +v || 0;
+window.SE.estado = (r) => num(r.actual) >= num(r.meta) ? 'ok' : (num(r.actual) / num(r.meta) >= 0.5 ? 'warn' : 'bad');
+
+dash.calc('resumen', {
+  title: 'Resumen del mes',
+  description: 'Totales de la Divisional en el mes del corte: altas, meta (suma de metas por estación), avance, proyección (altas ÷ día de corte × días del mes), lo que falta y el puesto en el ranking.',
+  inputs: ['estaciones', 'mensual', 'divisionales', 'corte'],
+  fn: (estaciones, mensual, divisionales, corte) => {
+    const n = (v) => +v || 0;
+    const c = corte[0] || {};
+    const dia = n(c.dia), dias = n(c.dias);
+    const dic = n((mensual.find((r) => r.mes === c.mes) || {}).divisional);
+    const meta = d3.sum(estaciones, (r) => n(r.meta));
+    const enEst = d3.sum(estaciones, (r) => n(r.actual));
+    const orden = divisionales.slice().sort((a, b) => n(b.mes) - n(a.mes));
+    const falta = Math.max(meta - dic, 0);
+    return [{
+      actual: dic, meta,
+      avance: meta ? dic / meta : 0,
+      proyeccion: dia ? Math.round(dic * dias / dia) : dic,
+      falta,
+      por_dia: dias > dia ? Math.round(falta / (dias - dia)) : 0,
+      ranking: orden.findIndex((r) => r.divisional === c.divisional) + 1,
+      cumplen: estaciones.filter((r) => n(r.actual) >= n(r.meta)).length,
+      en_cero: estaciones.filter((r) => n(r.actual) === 0).length,
+      sin_meta: dic - enEst,
+    }];
+  },
+});
+</script>
+
+<script>
+window.R = () => { const r = dash.data('resumen'); return r.status === 'ok' && r.data && r.data[0] ? r.data[0] : null; };
+window.fmtPct = d3.format('.0%');
+const kpi = (name, f) => dash.draw(name, (el) => { const r = R(); el.classList.toggle('dash-skeleton', dash.data('resumen').status === 'loading'); el.textContent = r ? f(r) : '—'; });
+kpi('k-dic', (r) => r.actual);
+kpi('k-meta', (r) => r.meta);
+kpi('k-proy', (r) => '~' + r.proyeccion);
+kpi('k-rank', (r) => r.ranking + '°');
+kpi('k-av', (r) => fmtPct(r.avance));
+kpi('k-falta', (r) => r.falta);
+kpi('k-xdia', (r) => r.por_dia);
+kpi('k-cumplen', (r) => r.cumplen);
+kpi('k-cero', (r) => r.en_cero);
+kpi('k-sinmeta', (r) => r.sin_meta);
+kpi('k-falta2', (r) => r.falta);
+kpi('k-cumplen2', (r) => r.cumplen);
+kpi('k-cero2', (r) => r.en_cero);
+const ctext = (name, f) => dash.draw(name, (el) => { const c = SE.corte(); el.textContent = c ? f(c) : '—'; });
+ctext('c-div', (c) => c.divisional); ctext('c-fecha', (c) => c.fecha_corte); ctext('c-fecha2', (c) => c.fecha_corte.slice(0, 5));
+ctext('c-fecha3', (c) => c.fecha_corte.slice(0, 5)); ctext('c-fecha4', (c) => c.fecha_corte.slice(0, 5)); ctext('c-mes', (c) => c.mes_nombre);
+ctext('c-sinmeta', (c) => c.sin_meta_detalle || 'ninguna'); ctext('c-rango', (c) => c.meses_previos.split('|')[0] + ' → ' + c.mes_nombre.slice(0, 3));
+dash.onData(() => { const c = SE.corte(); const cierre = c && c.cierre === 'si';
+  document.querySelectorAll('.se-cierre').forEach((p) => { p.hidden = !cierre; });
+  document.querySelectorAll('.se-curso').forEach((p) => { p.hidden = cierre; }); });
+dash.draw('k-mes', (el) => { const c = SE.corte(); el.textContent = c ? fmtPct(+c.dia / +c.dias) : '—'; });
+dash.draw('k-dias', (el) => { const c = SE.corte(); el.textContent = c ? String(+c.dias - +c.dia) : '—'; });
+
+dash.draw('barra', {
+  mount: (el) => {
+    const fill = document.createElement('div'); fill.className = 'se-bar-fill';
+    const mark = document.createElement('div'); mark.className = 'se-bar-mark';
+    const lab = document.createElement('span'); mark.appendChild(lab);
+    el.append(fill, mark);
+    return { fill, mark, lab };
+  },
+  update: (el, m) => {
+    const r = R();
+    const c = SE.corte();
+    const p = c ? +c.dia / +c.dias : 0;
+    m.mark.style.left = (p * 100) + '%';
+    m.lab.textContent = c ? (c.cierre === 'si' ? 'cierre' : 'corte (día ' + c.dia + ')') : '';
+    requestAnimationFrame(() => { m.fill.style.width = r ? Math.min(r.avance * 100, 100) + '%' : '0'; });
+    el.setAttribute('aria-label', r ? 'Avance ' + fmtPct(r.avance) + ' de la meta con ' + fmtPct(p) + ' del mes transcurrido' : 'Avance contra la meta');
+  },
+});
+</script>
+
+<script>
+(function () {
+  const chips = document.querySelectorAll('.se-chip');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    SE.filtro = c.dataset.f;
+    chips.forEach((x) => { x.classList.toggle('is-on', x === c); x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+    dash.draw('fichas');
+  }));
+})();
+const grupo = (r) => +r.actual >= +r.meta ? 'ok' : (+r.actual === 0 ? 'cero' : 'curso');
+['todas', 'ok', 'curso', 'cero'].forEach((g) => dash.draw('n-' + g, (el) => {
+  const d = dash.data('estaciones');
+  el.textContent = d.status === 'ok' ? String(g === 'todas' ? d.data.length : d.data.filter((r) => grupo(r) === g).length) : '';
+}));
+
+dash.draw('fichas', (el) => {
+  const d = dash.data('estaciones');
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.replaceChildren(Object.assign(document.createElement('p'), { className: 'se-empty', textContent: d.status === 'error' ? 'No se pudieron cargar las estaciones.' : '—' })); return; }
+  const colVar = { ok: 'var(--color-ok)', warn: 'var(--color-warn)', bad: 'var(--color-bad)' };
+  const c = SE.corte();
+  const meses = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+  const nomb = c ? c.meses_previos.split('|') : meses;
+  const DIA = c ? +c.dia : 1, DIAS = c ? +c.dias : 1;
+  const rows = d.data.filter((r) => SE.filtro === 'todas' || grupo(r) === SE.filtro)
+    .sort((a, b) => (+b.actual / +b.meta) - (+a.actual / +a.meta) || (+b.actual - +a.actual));
+  el.replaceChildren();
+  if (!rows.length) { el.append(Object.assign(document.createElement('p'), { className: 'se-empty', textContent: 'No hay estaciones en este grupo.' })); return; }
+  const enc = (s) => encodeURIComponent(s);
+  rows.forEach((r) => {
+    const st = SE.estado(r);
+    const meta = +r.meta, dic = +r.actual;
+    const hist = meses.map((m) => +r[m]);
+    const prom = d3.mean(hist);
+    const where = 'estacion=' + enc(r.estacion);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'se-f' + (SE.abierta === r.estacion ? ' is-open' : '');
+    b.style.setProperty('--st', colVar[st]);
+    b.setAttribute('aria-expanded', SE.abierta === r.estacion ? 'true' : 'false');
+    const nm = document.createElement('div'); nm.className = 'se-f-n'; nm.textContent = r.estacion;
+    nm.dataset.source = 'estaciones'; nm.dataset.field = 'estacion'; nm.dataset.where = where;
+    const cn = document.createElement('div'); cn.className = 'se-f-c'; cn.textContent = r.concesionario;
+    const row = document.createElement('div'); row.className = 'se-f-row';
+    const v = document.createElement('div'); v.className = 'se-f-v';
+    const vd = document.createElement('span'); vd.textContent = dic; vd.dataset.source = 'estaciones'; vd.dataset.field = 'actual'; vd.dataset.where = where;
+    const vm = document.createElement('small'); vm.append(' de ');
+    const vmm = document.createElement('span'); vmm.textContent = meta; vmm.dataset.source = 'estaciones'; vmm.dataset.field = 'meta'; vmm.dataset.where = where;
+    vm.append(vmm);
+    v.append(vd, vm);
+    const pill = document.createElement('span'); pill.className = 'se-pill'; pill.textContent = fmtPct(meta ? dic / meta : 0);
+    row.append(v, pill);
+    const mini = document.createElement('div'); mini.className = 'se-mini';
+    const mf = document.createElement('div'); mf.style.width = Math.min(meta ? dic / meta : 0, 1) * 100 + '%'; mini.append(mf);
+    const vals = hist.concat([dic]);
+    const W = 200, H = 42, bw = W / vals.length;
+    const y = d3.scaleLinear().domain([0, Math.max(d3.max(vals), meta, 1)]).range([H - 2, 4]);
+    const svg = d3.create('svg').attr('class', 'se-spark').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none')
+      .attr('role', 'img').attr('aria-label', 'Altas de los últimos siete meses: ' + vals.join(', '));
+    svg.selectAll('rect').data(vals).join('rect')
+      .attr('x', (_, i) => i * bw + 3).attr('width', bw - 6)
+      .attr('y', (d) => y(d)).attr('height', (d) => H - 2 - y(d))
+      .attr('rx', 2)
+      .style('fill', (_, i) => i === vals.length - 1 ? colVar[st] : 'var(--cds-chart-muted)');
+    svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(meta)).attr('y2', y(meta))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3').attr('vector-effect', 'non-scaling-stroke');
+    b.append(nm, cn, row, mini, svg.node());
+    if (SE.abierta === r.estacion) {
+      const det = document.createElement('div'); det.className = 'se-det';
+      const proy = Math.round(dic * DIAS / DIA);
+      const add = (lab, val) => { const x = document.createElement('div'); x.append(lab); const bb = document.createElement('b'); bb.textContent = val; x.append(bb); det.append(x); };
+      add('Falta para la meta', dic >= meta ? 'Cumplida ✔' : String(meta - dic));
+      add('Proyección de cierre', '~' + proy);
+      add('Promedio ' + nomb[0] + '–' + nomb[5], d3.format('.1f')(prom) + ' por mes');
+      add('Mejor mes previo', String(d3.max(hist)));
+      add(nomb.join(' · '), hist.join(' · '));
+      const p = document.createElement('p');
+      p.textContent = dic >= meta ? 'Meta cumplida. Sirve de referencia para el resto de la Divisional.'
+        : dic === 0 && prom >= 3 ? 'Suele vender ' + d3.format('.1f')(prom) + ' por mes y este mes está en cero: prioridad para recuperar.'
+        : dic === 0 ? 'Sin altas este mes y con baja actividad sostenida: conviene hablar con el concesionario.'
+        : proy >= meta ? 'Al ritmo actual llega a la meta.'
+        : (DIA >= DIAS ? 'Cerró ' + (meta - dic) + ' por debajo de la meta.' : 'Al ritmo actual no llega: necesita ' + (meta - dic) + ' más en ' + (DIAS - DIA) + ' días.');
+      det.append(p);
+      b.append(det);
+    }
+    b.addEventListener('click', () => { SE.abierta = SE.abierta === r.estacion ? null : r.estacion; dash.draw('fichas'); });
+    el.append(b);
+  });
+});
+</script>
+
+<script>
+dash.draw('evol', (el) => {
+  const d = dash.data('mensual');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'No se pudo cargar la evolución.' : '—'; return; }
+  const c = SE.corte(); if (!c) { el.textContent = '—'; return; }
+  const nombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const rows = d.data.filter((r) => r.mes.slice(0, 4) === c.mes.slice(0, 4)).map((r) => ({ mes: r.mes, m: nombres[+r.mes.slice(5) - 1], v: +r.divisional, p: +r.pais }));
+  el.replaceChildren();
+  const W = el.clientWidth || 320, H = 220, m = { t: 18, r: 6, b: 22, l: 28 };
+  const x = d3.scaleBand().domain(rows.map((r) => r.m)).range([m.l, W - m.r]).padding(0.25);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) * 1.15]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Asociaciones por mes: ' + rows.map((r) => r.m + ' ' + r.v).join(', '));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)))
+    .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0))
+    .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  const tip = d3.select(el).append('div').attr('class', 'se-tip');
+  svg.selectAll('rect.b').data(rows).join('rect').attr('class', 'b')
+    .attr('x', (r) => x(r.m)).attr('width', x.bandwidth()).attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v)).attr('rx', 3)
+    .style('fill', (r) => r.mes === c.mes && c.cierre !== 'si' ? 'var(--cds-chart-muted)' : dash.colors[0])
+    .on('pointermove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('opacity', 1).style('left', Math.min(px + 10, W - 150) + 'px').style('top', (py - 40) + 'px')
+        .text(r.m + (r.mes === c.mes && c.cierre !== 'si' ? ' (al ' + c.fecha_corte.slice(0, 5) + ')' : '') + ': ' + r.v + ' · ' + d3.format('.1%')(r.v / r.p) + ' del país');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  svg.selectAll('text.v').data(rows).join('text').attr('class', 'v')
+    .attr('x', (r) => x(r.m) + x.bandwidth() / 2).attr('y', (r) => y(r.v) - 4).attr('text-anchor', 'middle').text((r) => r.v);
+});
+
+dash.draw('rank', (el) => {
+  const d = dash.data('divisionales');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'No se pudo cargar el ranking.' : '—'; return; }
+  const c = SE.corte(); const yo = c ? c.divisional : '';
+  const rows = d.data.map((r) => ({ n: r.divisional, v: +r.mes, a: +r.acum_anio })).sort((a, b) => b.v - a.v);
+  el.replaceChildren();
+  const W = el.clientWidth || 320, rowH = 26, m = { t: 4, r: 36, b: 4, l: 110 };
+  const H = m.t + m.b + rows.length * rowH;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v)]).range([m.l, W - m.r]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Ranking del mes: ' + rows.map((r, i) => (i + 1) + ' ' + r.n + ' ' + r.v).join(', '));
+  const tip = d3.select(el).append('div').attr('class', 'se-tip');
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (_, i) => `translate(0,${m.t + i * rowH})`);
+  g.append('text').attr('x', m.l - 8).attr('y', rowH / 2 + 4).attr('text-anchor', 'end')
+    .style('font-weight', (r) => r.n === yo ? '700' : null).style('fill', (r) => r.n === yo ? 'var(--color-fg)' : null)
+    .text((r, i) => (i + 1) + '. ' + r.n);
+  g.append('rect').attr('x', m.l).attr('y', 4).attr('height', rowH - 8).attr('rx', 3).attr('width', (r) => x(r.v) - m.l)
+    .style('fill', (r) => r.n === yo ? dash.colors[0] : 'var(--cds-chart-muted)')
+    .on('pointermove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('opacity', 1).style('left', Math.min(px + 10, W - 170) + 'px').style('top', (py - 36) + 'px')
+        .text(r.n + ': ' + r.v + ' este mes · ' + d3.format(',')(r.a).replace(/,/g, '.') + ' en el año');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  g.append('text').attr('x', (r) => x(r.v) + 5).attr('y', rowH / 2 + 4).text((r) => r.v);
+});
+</script>

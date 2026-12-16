@@ -1,0 +1,66 @@
+---
+name: avance-somos-equipo
+description: Analiza los avances y cierres mensuales de nuevas asociaciones del programa "Somos Equipo IV" del ACA (mails de Fernando Cancelmo / Gestión Operativa con asunto "Ingresos Somos Equipo IV - al DD-MM" o "Cierre <mes>", con el Excel "SOMOS EQUIPO IV - Informe concesionarios") y arma, por divisional, una ficha interactiva tipo banner y un borrador de mail con el avance. Usar siempre que el usuario mencione Somos Equipo, nuevas asociaciones, altas de socios por concesionario, el mail de Cancelmo, "cómo viene la divisional", "avance de Rosario" (u otra divisional) o "cierre del mes de asociaciones", aunque no nombre la skill.
+---
+
+# Avance Somos Equipo IV (nuevas asociaciones)
+
+Cada pocos días Gestión Operativa manda el avance de altas de socios hechas por los concesionarios, y a principio de mes el cierre del mes anterior. Fernando Cancelmo lo reenvía al usuario. Con eso esta skill produce, para la divisional que pida el usuario (por defecto Rosario):
+
+1. una **ficha interactiva tipo banner** (dashboard de Claude) con el avance contra la meta, la proyección, una ficha por estación, la evolución mensual y el ranking de divisionales;
+2. un **borrador de mail en Outlook** con el mismo análisis en texto, sin destinatarios, para que el usuario lo revise y lo mande.
+
+El usuario es coordinador comercial y no programador. Entregale siempre el link de la ficha y el borrador, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
+
+## Paso 1: encontrar el último mail
+
+Buscá en Outlook (conector Microsoft 365) con `outlook_email_search`, `query: "Ingresos Somos Equipo IV"`. Ordená vos los resultados por fecha y tomá el más nuevo de `Fernando_Cancelmo@aca.org.ar` (si no está, sirve el reenvío de otra persona con el mismo asunto). Del asunto sacá:
+
+- **avance** — "al 15-12", "al 24-9", "al 10-09-26 8:30 hs": el día de corte es el número antes del mes.
+- **cierre** — "Cierre Octubre", "Cierre AGOSTO 26": mes cerrado, sin proyección.
+
+Leé el mail con `read_resource` y bajá los adjuntos con `read_resource` + `?as=file`: el Excel `SOMOS EQUIPO IV - Informe concesionarios ...xlsx` (obligatorio) y `... Informe empleados ...xlsx` (opcional). Copiá cada archivo a una carpeta propia en el scratchpad antes de procesarlo.
+
+El cuerpo del mail trae una tabla "RKG x Divisional" con los totales por divisional: usala para verificar el paso 2.
+
+## Paso 2: analizar
+
+```bash
+SK=<ruta de esta skill>/scripts
+python3 -I $SK/analizar.py <concesionarios.xlsx> <salida> --divisional ROS --dia 15 --empleados <empleados.xlsx>
+# cierre de mes: --cierre en lugar de --dia
+```
+
+Códigos de divisional (hoja Metas) y su número en la hoja Base: TUC=1 Tucumán, TRW=2 Trelew, ROS=3 Rosario, COR=4 Córdoba, NQN=5 Neuquén, CAP=6 Capital y GBA, MDP=7 Mar del Plata, AM=65 (sin metas).
+
+El Excel tiene estas hojas: **Base** (una fila por empleado de concesionario y mes: CC, Divisional, Dependencia, Concesionario, Empleado, Cantidad, FechaAlta = primer día del mes) y **Metas** (una fila por estación con su código de divisional, CC y metas mensuales). El mes del informe es la FechaAlta más alta de Base.
+
+**Verificá siempre:**
+- El total del mes de la divisional que imprime el script tiene que coincidir con la tabla "RKG x Divisional" del cuerpo del mail.
+- El script avisa qué columna de Metas tomó como meta del mes: es la que está justo antes de "le falta o supera". Tiene que ser la del mes del informe (por ejemplo "metas DIC" en diciembre). Si Gestión Operativa cambió la planilla, corregí `i_meta` en `analizar.py`.
+- Las altas de concesionarios cuyo CC no está en Metas quedan como "sin meta" y se informan aparte. Si aparece una estación nueva con muchas altas sin meta, avisale al usuario.
+
+Salida: `estaciones.csv`, `mensual.csv`, `divisionales.csv`, `corte.csv`, `resumen.json` y `mail.html`.
+
+## Paso 3: actualizar la ficha
+
+Hay una ficha por divisional en `fichas.json` (slug y url). Reutilizala para que el link que ya compartió el usuario no cambie. Si la divisional no tiene ficha, creala con `create_from_type`, slug `7dfcf06e-b15d-4b48-aeaf-1d6edfc6d7a0` (tipo Data), título `Somos Equipo IV · Divisional <nombre>`, y agregala a `fichas.json`.
+
+1. `upload_asset` con los cuatro CSV (`estaciones.csv`, `mensual.csv`, `divisionales.csv`, `corte.csv`) y anotá cada `url` (`/_blob/...`).
+2. Armá los documentos en una carpeta **dentro del directorio de trabajo** (no en /tmp, `db_write_files` la rechaza):
+   ```bash
+   python3 -I $SK/docs_ficha.py <salida> <repo>/.dashdocs --estaciones /_blob/.. --mensual /_blob/.. --divisionales /_blob/.. --corte /_blob/..
+   ```
+3. Leé la versión actual de cada documento con `db_get` (`dash/meta`, `datasets/estaciones`, `datasets/mensual`, `datasets/divisionales`, `datasets/corte`, `files/index.html`) y escribilos todos juntos con `db_write_files`, `op: "set"` e `ifVersion`. En una ficha nueva, sin `ifVersion`.
+4. Borrá la carpeta `.dashdocs`.
+5. Mirá `data/users/<id de db_whoami>/check` con `db_get`. Si dice `failed`, leé `runs` y corregí. Si no existe, nadie abrió la ficha todavía: no es un error.
+
+La página es `ficha/index.html` de esta skill, y toma todo de los datos (divisional, fecha, mes, si es cierre). No hace falta tocarla para un corte nuevo. Si la cambiás, respetá las reglas del tipo Data (`<meta name="dash-one-writer">`, lo que depende de datos va en elementos `data-draw`, cada `<script>` tiene su propio scope y lo compartido va en `window`) y volvé a subir `files/index.html` a todas las fichas de `fichas.json`.
+
+## Paso 4: borrador de mail
+
+`outlook_create_draft` con `bodyType: "html"`, el contenido de `mail.html` y asunto `Avance Somos Equipo IV – Divisional <nombre> – al <dd/mm>` (o `Cierre <mes> ...`). Outlook rechaza `style`, `class`, `border` y `colspan`; `mail.html` ya viene sin eso, y los semáforos van como 🟢🟡🔴. No pongas destinatarios salvo que el usuario los diga, y nunca lo envíes sin su confirmación.
+
+## Qué contarle al usuario
+
+En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, el link de la ficha y del borrador. Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
