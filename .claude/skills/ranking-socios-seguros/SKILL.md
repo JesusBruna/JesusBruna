@@ -7,11 +7,13 @@ description: Arma las fichas mensuales del "Ranking Socios y Seguros comisionabl
 
 Todos los meses Gerencia (Erica Maissonave) manda el ranking de socios y seguros genuinos comisionables y Julieta Bloise se lo reenvía al usuario. Con eso esta skill produce, para la divisional pedida (por defecto ROS):
 
-1. **Una ficha por oficina, para los jefes** (PDF de una página larga, 1080 px): posición de la oficina en el país y en la Divisional en socios y seguros, aporte a la Divisional, comparación con el mes anterior, evolución del año con el puesto en el país de cada mes, sus vendedores, el ranking de las oficinas de la Divisional, el ranking de todos los vendedores de la Divisional y el puesto de la Divisional en cada mes con el aporte de la oficina.
-2. **Una ficha de la Divisional, para el gerente (Flavio)**: puesto entre divisionales y distancia al de arriba y al de abajo, evolución del año, cuánto aporta cada oficina (barra apilada), ranking de oficinas con % de aporte y "sin ella" (puesto que habría tenido la Divisional sin esa oficina), evolución por oficina de los últimos 6 meses y ranking de colaboradores.
+1. **Una ficha por oficina, para los jefes** (PDF de una página larga, 1080 px): posición de la oficina en el país y en la Divisional en socios y seguros, aporte a la Divisional, comparación con el mes anterior, evolución del año con el puesto en el país de cada mes, sus vendedores (solo si la oficina tiene más de uno), el ranking de las oficinas de la Divisional, el ranking de todos los vendedores de la Divisional y el puesto de la Divisional con el aporte de la oficina. Las tablas siguen el mismo formato: el mes con el puesto en el país y la serie de los últimos 6 meses.
+2. **Una ficha de la Divisional, para el gerente (Flavio)**: puesto entre divisionales y distancia al de arriba y al de abajo, evolución del año, cuánto aporta cada oficina (barra apilada), ranking de oficinas con % de aporte, puesto en el país y acumulado del año, evolución por oficina de los últimos 6 meses y ranking de colaboradores.
 3. **Un borrador en Outlook para julieta_bloise@aca.org.ar** con texto breve; el usuario adjunta los PDF a mano (uno por archivo; Outlook no acepta adjuntos desde acá). Las fichas también se comparten por WhatsApp.
 
 El usuario es coordinador comercial, no programador: escribile en español rioplatense, entregale los PDF con SendUserFile (`display: "attach"`) y el link del borrador, nunca rutas del repo ni scripts. No envíes ningún mail.
+
+**Excluidos:** los empleados listados en `config.json` (`excluir`) no aparecen en ninguna ficha; agregá o sacá nombres ahí cuando el usuario lo pida.
 
 **Privacidad:** las fichas tienen nombres de empleados. Quedan en el scratchpad; nunca las subas al repo.
 
@@ -43,7 +45,7 @@ Mirá el JPG de la ficha de la Divisional y de una oficina antes de entregar. Lo
 
 `outlook_create_draft`, `to: ["julieta_bloise@aca.org.ar"]`, asunto `Ranking Socios y Seguros comisionables – <Mes> <Año> – Fichas Divisional <X>`, `bodyType: "html"` (solo `div p b ul li`: Outlook rechaza `style`, `class`, `border`, `colspan` e imágenes). Cuerpo breve:
 - qué son: una ficha por oficina para los jefes (qué muestra) y una de la Divisional para Flavio (qué muestra); van en PDF por separado para compartir por WhatsApp;
-- "Lo más destacado" en 5–6 viñetas: socios y seguros de la Divisional con su puesto y lo que faltó para el de arriba, cambio de puesto respecto de meses anteriores y acumulado del año; la oficina que más aporta y qué pasaría sin ella; concentración en seguros; vendedores destacados; oficinas sin ventas;
+- "Lo más destacado" en 5–6 viñetas: socios y seguros de la Divisional con su puesto y lo que faltó para el de arriba, cambio de puesto respecto de meses anteriores y acumulado del año; la oficina que más aporta; concentración en seguros; vendedores destacados; oficinas sin ventas;
 - la aclaración de que la oficina de cada vendedor es donde hace la mayoría de sus ventas.
 Nunca lo envíes. Después mandale al usuario los PDF con SendUserFile (`display: "attach"`, la de la Divisional primero).
 

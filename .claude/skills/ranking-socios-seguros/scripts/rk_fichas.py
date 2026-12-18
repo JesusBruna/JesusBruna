@@ -93,25 +93,37 @@ def ficha_oficina(o):
     ss=[p(S['oficinas'][o][k]['rk_pais']) for k in MESES]; sg=[p(G['oficinas'][o][k]['rk_pais']) for k in MESES]
     lab=[ab(k) for k in MESES]
     body.append(f'<div class="sec"><h2>Evolución {M["anio"]} de la oficina</h2><div class="chart"><div><h3 style="color:{COL["socios"]}">Socios</h3>{barras(vs,lab,ss,COL["socios"],resaltar=len(vs)-1)}</div><div><h3 style="color:{COL["seguros"]}">Seguros</h3>{barras(vg,lab,sg,COL["seguros"],resaltar=len(vg)-1)}</div></div><div class="nota">Debajo de cada mes, el puesto de la oficina en el país.</div></div>')
-    # vendedores de la oficina
+    R6=f'{ab(ULT[0])}–{ab(ULT[-1])}'
+    def serie(vals): return " · ".join(str(v) for v in vals)
+    def cel(R,tipo,x):
+        d=R[tipo][x][K]; return f'<td><b>{d["cant"]}</b> <span class="sm">{p(d["rk_pais"])} país</span></td>'
+    def ser(R,tipo,x): return f'<td class="sm">{serie(R[tipo][x][k]["cant"] for k in ULT)}</td>'
+    # vendedores de la oficina (solo si tiene más de uno)
     mis=[x for x in EM if EM[x]['oficina']==o]
     mis=[x for x in mis if any(S['empleados'][x][k]['cant'] or G['empleados'][x][k]['cant'] for k in ULT)]
-    if mis:
+    if len(mis)>1:
         mis.sort(key=lambda x:(-S['empleados'][x][K]['cant'],-G['empleados'][x][K]['cant']))
-        rows=''.join(f'<tr><td class="l">{e(EM[x]["nombre"])}</td><td><b>{S["empleados"][x][K]["cant"]}</b> <span class="sm">{p(S["empleados"][x][K]["rk_pais"])} país</span></td><td><b>{G["empleados"][x][K]["cant"]}</b> <span class="sm">{p(G["empleados"][x][K]["rk_pais"])} país</span></td><td class="sm">{" · ".join(str(S["empleados"][x][k]["cant"]) for k in ULT)}</td><td class="sm">{" · ".join(str(G["empleados"][x][k]["cant"]) for k in ULT)}</td></tr>' for x in mis)
-        body.append(f'<div class="sec"><h2>Vendedores de la oficina</h2><table><tr><th>Vendedor</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {ab(ULT[0])}–{ab(ULT[-1])}</th><th>Seguros {ab(ULT[0])}–{ab(ULT[-1])}</th></tr>{rows}</table><div class="nota">Vendedores que tienen a esta oficina como oficina habitual. Una venta cuenta para la oficina donde se hizo, por eso la suma puede no coincidir con el total de la oficina.</div></div>')
+        rows=''.join(f'<tr><td class="l">{e(EM[x]["nombre"])}</td>{cel(S,"empleados",x)}{cel(G,"empleados",x)}{ser(S,"empleados",x)}{ser(G,"empleados",x)}</tr>' for x in mis)
+        body.append(f'<div class="sec"><h2>Vendedores de la oficina</h2><table><tr><th>Vendedor</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Vendedores que tienen a esta oficina como oficina habitual. Una venta cuenta para la oficina donde se hizo, por eso la suma puede no coincidir con el total de la oficina.</div></div>')
     # ranking de oficinas de la divisional
     orden=sorted(OF,key=lambda x:(-S['oficinas'][x][K]['cant'],-G['oficinas'][x][K]['cant'],OF[x]['nombre']))
-    rows=''.join(f'<tr class="{"me" if x==o else ""}"><td class="l">{S["oficinas"][x][K]["rk_div"]}. {e(OF[x]["nombre"])}</td><td>{S["oficinas"][x][K]["cant"]}</td><td class="sm">{p(S["oficinas"][x][K]["rk_pais"])}</td><td>{G["oficinas"][x][K]["cant"]}</td><td class="sm">{p(G["oficinas"][x][K]["rk_pais"])}</td><td class="sm">{G["oficinas"][x][K]["rk_div"]}°</td></tr>' for x in orden)
-    body.append(f'<div class="sec"><h2>Ranking de oficinas de la Divisional · {M["mes_nombre"]}</h2><table><tr><th>Oficina (puesto en socios)</th><th>Socios</th><th>Puesto país</th><th>Seguros</th><th>Puesto país</th><th>Puesto div.</th></tr>{rows}</table></div>')
-    # ranking de empleados de la divisional
-    def lista(R):
-        xs=[x for x in EM if R['empleados'][x][K]['cant']>0]; xs.sort(key=lambda x:(-R['empleados'][x][K]['cant'],EM[x]['nombre']))
-        return ''.join(f'<tr class="{"me" if EM[x]["oficina"]==o else ""}"><td class="l">{R["empleados"][x][K]["rk_div"]}. {e(EM[x]["nombre"])}<br><span class="sm">{e(OF[EM[x]["oficina"]]["nombre"]) if EM[x]["oficina"] else ""}</span></td><td><b>{R["empleados"][x][K]["cant"]}</b><br><span class="sm">{p(R["empleados"][x][K]["rk_pais"])} país</span></td></tr>' for x in xs)
-    body.append(f'<div class="sec"><h2>Ranking de vendedores de la Divisional · {M["mes_nombre"]}</h2><div class="two"><div><h3 style="color:{COL["socios"]};font-size:20px">Socios</h3><table>{lista(S)}</table></div><div><h3 style="color:{COL["seguros"]};font-size:20px">Seguros</h3><table>{lista(G)}</table></div></div></div>')
-    # divisional por mes y aporte de la oficina
-    rows=''.join(f'<tr class="{"me" if k==K else ""}"><td class="l">{ab(k)}</td><td>{S["divisional"][k]["cant"]}</td><td><b>{p(S["divisional"][k]["rk"])}</b> <span class="sm">de {S["divisional"][k]["n"]}</span></td><td>{pct(S["oficinas"][o][k]["aporte"])}</td><td>{G["divisional"][k]["cant"]}</td><td><b>{p(G["divisional"][k]["rk"])}</b> <span class="sm">de {G["divisional"][k]["n"]}</span></td><td>{pct(G["oficinas"][o][k]["aporte"])}</td></tr>' for k in MESES)
-    body.append(f'<div class="sec"><h2>La Divisional {DIVN} en el país y el aporte de {e(nom)}</h2><table><tr><th>Mes</th><th>Socios div.</th><th>Puesto</th><th>Aporte oficina</th><th>Seguros div.</th><th>Puesto</th><th>Aporte oficina</th></tr>{rows}</table></div>')
+    rows=''.join(f'<tr class="{"me" if x==o else ""}"><td class="l">{S["oficinas"][x][K]["rk_div"]}. {e(OF[x]["nombre"])}</td>{cel(S,"oficinas",x)}{cel(G,"oficinas",x)}{ser(S,"oficinas",x)}{ser(G,"oficinas",x)}</tr>' for x in orden)
+    body.append(f'<div class="sec"><h2>Ranking de oficinas de la Divisional · {M["mes_nombre"]}</h2><table><tr><th>Oficina</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Ordenadas por socios del mes; el número es el puesto en socios dentro de la Divisional.</div></div>')
+    # ranking de vendedores de la divisional
+    xs=[x for x in EM if any(S['empleados'][x][k]['cant'] or G['empleados'][x][k]['cant'] for k in ULT)]
+    xs.sort(key=lambda x:(-(S['empleados'][x][K]['cant']+G['empleados'][x][K]['cant']),-S['empleados'][x][K]['cant'],EM[x]['nombre']))
+    rows=''.join(f'<tr class="{"me" if EM[x]["oficina"]==o else ""}"><td class="l">{e(EM[x]["nombre"])}<br><span class="sm">{e(OF[EM[x]["oficina"]]["nombre"]) if EM[x]["oficina"] else ""}</span></td>{cel(S,"empleados",x)}{cel(G,"empleados",x)}{ser(S,"empleados",x)}{ser(G,"empleados",x)}</tr>' for x in xs)
+    body.append(f'<div class="sec"><h2>Ranking de vendedores de la Divisional · {M["mes_nombre"]}</h2><table><tr><th>Vendedor</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Ordenado por socios + seguros del mes.</div></div>')
+    # divisional en el país y aporte de la oficina
+    def fila(t,vals,act,cls=''):
+        return f'<tr class="{cls}"><td class="l">{t}</td><td><b>{act}</b></td><td class="sm">{serie(vals)}</td></tr>'
+    rows=''
+    for nomP,R in (('Socios',S),('Seguros',G)):
+        d=R['divisional']
+        rows+=fila(f'<b>{nomP}</b> de la Divisional',[d[k]['cant'] for k in ULT],d[K]['cant'])
+        rows+=fila('Puesto entre divisionales',[p(d[k]['rk']) for k in ULT],f'{p(d[K]["rk"])} <span class="sm">de {d[K]["n"]}</span>')
+        rows+=fila(f'Aporte de {e(nom)}',[pct(R['oficinas'][o][k]['aporte']) for k in ULT],pct(R['oficinas'][o][K]['aporte']),'me')
+    body.append(f'<div class="sec"><h2>La Divisional {DIVN} en el país y el aporte de {e(nom)}</h2><table><tr><th></th><th>{ab(K)}</th><th>{R6}</th></tr>{rows}</table></div>')
     body.append(f'<div class="foot">Fuente: Ranking Socios y Seguros genuinos comisionables {M["anio"]} (Gerencia). Puesto en el país entre las oficinas con al menos una venta en el mes.</div>')
     return page(f'{nom} – Ranking {M["mes_nombre"]}',''.join(body))
 
@@ -152,8 +164,8 @@ def ficha_gerente():
     def sin(R,x):
         q=puesto_sin(R,x,K); r=R['divisional'][K]['rk']
         return f'<span class="dn">{p(q)}</span>' if q and q>r else '<span class="sm">=</span>'
-    rows=''.join(f'<tr><td class="l">{S["oficinas"][x][K]["rk_div"]}. {e(OF[x]["nombre"])}</td><td><b>{S["oficinas"][x][K]["cant"]}</b></td><td>{pct(S["oficinas"][x][K]["aporte"])}</td><td class="sm">{p(S["oficinas"][x][K]["rk_pais"])}</td><td>{sin(S,x)}</td><td><b>{G["oficinas"][x][K]["cant"]}</b></td><td>{pct(G["oficinas"][x][K]["aporte"])}</td><td class="sm">{p(G["oficinas"][x][K]["rk_pais"])}</td><td>{sin(G,x)}</td><td class="sm">{acS[x]} ({pct(acS[x]/tS)})</td><td class="sm">{acG[x]} ({pct(acG[x]/tG)})</td></tr>' for x in orden)
-    body.append(f'<div class="sec"><h2>Ranking de oficinas · {M["mes_nombre"]}</h2><table style="font-size:18px"><tr><th>Oficina</th><th>Socios</th><th>% div.</th><th>País</th><th>Sin ella</th><th>Seguros</th><th>% div.</th><th>País</th><th>Sin ella</th><th>Socios año</th><th>Seguros año</th></tr>{rows}</table><div class="nota">“Sin ella”: puesto que habría tenido la Divisional entre las divisionales sin las ventas de esa oficina (en rojo si la Divisional habría bajado). “Año”: acumulado {ab(MESES[0])}–{ab(K)} y su peso en la Divisional.</div></div>')
+    rows=''.join(f'<tr><td class="l">{S["oficinas"][x][K]["rk_div"]}. {e(OF[x]["nombre"])}</td><td><b>{S["oficinas"][x][K]["cant"]}</b></td><td>{pct(S["oficinas"][x][K]["aporte"])}</td><td class="sm">{p(S["oficinas"][x][K]["rk_pais"])}</td><td><b>{G["oficinas"][x][K]["cant"]}</b></td><td>{pct(G["oficinas"][x][K]["aporte"])}</td><td class="sm">{p(G["oficinas"][x][K]["rk_pais"])}</td><td class="sm">{acS[x]} ({pct(acS[x]/tS)})</td><td class="sm">{acG[x]} ({pct(acG[x]/tG)})</td></tr>' for x in orden)
+    body.append(f'<div class="sec"><h2>Ranking de oficinas · {M["mes_nombre"]}</h2><table style="font-size:18px"><tr><th>Oficina</th><th>Socios</th><th>% div.</th><th>País</th><th>Seguros</th><th>% div.</th><th>País</th><th>Socios año</th><th>Seguros año</th></tr>{rows}</table><div class="nota">“Año”: acumulado {ab(MESES[0])}–{ab(K)} y su peso en la Divisional.</div></div>')
     # evolución por oficina
     def evo(R,col):
         rows=''.join(f'<tr><td class="l">{e(OF[x]["nombre"])}</td>'+''.join(f'<td{" style=\"font-weight:700\"" if k==K else ""}>{R["oficinas"][x][k]["cant"] or "·"}</td>' for k in ULT)+'</tr>' for x in sorted(OF,key=lambda x:-R['oficinas'][x][K]['cant']))

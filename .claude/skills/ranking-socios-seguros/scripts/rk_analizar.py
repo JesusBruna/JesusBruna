@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rk_lib import *
 
 ap=argparse.ArgumentParser(); ap.add_argument('socios'); ap.add_argument('seguros'); ap.add_argument('out')
-ap.add_argument('--divisional',default='ROS'); ap.add_argument('--meses',type=int,default=6)
+ap.add_argument('--divisional',default='ROS'); ap.add_argument('--config',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','config.json')); ap.add_argument('--meses',type=int,default=6)
 A=ap.parse_args()
 wbS=openpyxl.load_workbook(A.socios,read_only=True,data_only=True)
 wbG=openpyxl.load_workbook(A.seguros,read_only=True,data_only=True)
@@ -79,6 +79,10 @@ for P in prod:
             o=of_de(ke)
             if (o in mias) or (o is None and en_div(prod[P]['empdiv'].get(ke))): mis_emp.add(ke)
 
+# empleados a excluir de los reportes (config.json -> "excluir": ["APELLIDO NOMBRE", ...])
+cfg=json.load(open(A.config)) if os.path.exists(A.config) else {}
+excl={clave_emp(x) for x in cfg.get('excluir',[])}
+mis_emp-=excl
 out=dict(divisional=COD,divisional_nombre=DIVN.get(COD,COD),corte=corte,anio=anio,meses=del_anio,ult=ult,
          mes_nombre=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][int(corte[5:])-1],
          productos={},oficinas={},empleados={})
