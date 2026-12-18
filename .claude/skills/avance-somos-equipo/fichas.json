@@ -1,8 +1,6 @@
 {
-  "_nota": "Una ficha (dashboard) por divisional. Se reutiliza en cada avance para que el link no cambie.",
+  "_nota": "Último mail procesado por divisional (para no repetir).",
   "ROS": {
-    "slug": "ccf36864-b8b0-4142-84c9-60e2ae50fd2d",
-    "url": "https://claude.ai/artifact/SJsnWokN9bqkSG9yRZMcU4",
     "ultimo_mail": "<CPWP152MB4045691D818A240417016A43B05F2@CPWP152MB4045.LAMP152.PROD.OUTLOOK.COM>",
     "ultimo_asunto": "RV: Ingresos Somos Equipo IV - al 15-12"
   }

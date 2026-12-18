@@ -1,6 +1,6 @@
 ---
 name: avance-somos-equipo
-description: Analiza los avances y cierres mensuales de nuevas asociaciones del programa "Somos Equipo IV" del ACA (mails de Fernando Cancelmo / Gestión Operativa con asunto "Ingresos Somos Equipo IV - al DD-MM" o "Cierre <mes>", con el Excel "SOMOS EQUIPO IV - Informe concesionarios") y arma, por divisional, una ficha interactiva tipo banner y un borrador de mail con el avance. Usar siempre que el usuario mencione Somos Equipo, nuevas asociaciones, altas de socios por concesionario, el mail de Cancelmo, "cómo viene la divisional", "avance de Rosario" (u otra divisional) o "cierre del mes de asociaciones", aunque no nombre la skill.
+description: Analiza los avances y cierres mensuales de nuevas asociaciones del programa "Somos Equipo IV" del ACA (mails de Fernando Cancelmo / Gestión Operativa con asunto "Ingresos Somos Equipo IV - al DD-MM" o "Cierre <mes>", con el Excel "SOMOS EQUIPO IV - Informe concesionarios") y arma, por divisional, fichas para WhatsApp (divisional y por estación) y un borrador de mail con el avance. Usar siempre que el usuario mencione Somos Equipo, nuevas asociaciones, altas de socios por concesionario, el mail de Cancelmo, "cómo viene la divisional", "avance de Rosario" (u otra divisional) o "cierre del mes de asociaciones", aunque no nombre la skill.
 ---
 
 # Avance Somos Equipo IV (nuevas asociaciones)
@@ -8,14 +8,13 @@ description: Analiza los avances y cierres mensuales de nuevas asociaciones del 
 Cada pocos días Gestión Operativa manda el avance de altas de socios hechas por los concesionarios, y a principio de mes el cierre del mes anterior. Fernando Cancelmo lo reenvía al usuario. Con eso esta skill produce, para la divisional que pida el usuario (por defecto Rosario):
 
 1. una **ficha para WhatsApp**: imagen PNG vertical (1080 px de ancho) con el avance contra la meta, la proyección, el ranking, dónde poner el foco y el semáforo de todas las estaciones. Es la entrega principal: el usuario la comparte desde el celular;
-2. una **ficha interactiva tipo banner** (dashboard de Claude) con el mismo avance, una ficha por estación que se abre al tocarla, la evolución mensual y el ranking de divisionales;
-3. un **borrador de mail en Outlook** con un texto breve, más la ficha de la divisional (JPG) y un ZIP con la ficha de cada estación para que el usuario los adjunte a mano (las fichas también van por WhatsApp).
+2. un **borrador de mail en Outlook** con un texto breve, más la ficha de la divisional (JPG) y un ZIP con la ficha de cada estación para que el usuario los adjunte a mano (las fichas también van por WhatsApp).
 
-El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`) y el link de la ficha, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
+El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`), nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
 
 ## Diseño: sistema Lumen
 
-Todo lo visual (tablero, ficha divisional y fichas por estación) usa el sistema de diseño Lumen. Los tokens y componentes están en `lumen/` en la raíz del repo (`tokens.json`, `bundle.css` y `lumen.py`), copiados del artifact Lumen. Las reglas: colores menta y grafito, tipografías Sora y Plus Jakarta Sans, la escala de espaciado y los radios. No inventes colores ni tamaños. La FichaProyecto mantiene siempre el mismo orden: código y estado, título, responsable, barra de avance, hasta 3 KPIs y "Actualizado". Los estados siempre llevan una palabra, nunca solo un color. Sin emojis ni signos de exclamación. El tablero (`ficha/index.html`) mapea las variables del host a los tokens Lumen dentro de `.se-wrap`.
+Todo lo visual (ficha divisional y fichas por estación) usa el sistema de diseño Lumen. Los tokens y componentes están en `lumen/` en la raíz del repo (`tokens.json`, `bundle.css` y `lumen.py`), copiados del artifact Lumen. Las reglas: colores menta y grafito, tipografías Sora y Plus Jakarta Sans, la escala de espaciado y los radios. No inventes colores ni tamaños. La FichaProyecto mantiene siempre el mismo orden: código y estado, título, responsable, barra de avance, hasta 3 KPIs y "Actualizado". Los estados siempre llevan una palabra, nunca solo un color. Sin emojis ni signos de exclamación.
 
 ## Paso 1: encontrar el último mail
 
@@ -25,6 +24,8 @@ Buscá en Outlook (conector Microsoft 365) con `outlook_email_search`, `query: "
 - **cierre** — "Cierre Octubre", "Cierre AGOSTO 26": mes cerrado, sin proyección.
 
 Leé el mail con `read_resource` y bajá los adjuntos con `read_resource` + `?as=file`: el Excel `SOMOS EQUIPO IV - Informe concesionarios ...xlsx` (obligatorio) y `... Informe empleados ...xlsx` (opcional). Copiá cada archivo a una carpeta propia en el scratchpad antes de procesarlo.
+
+En `fichas.json` está el último mail procesado por divisional (`ultimo_mail`, `ultimo_asunto`). Si el más nuevo es el mismo, no hay novedades.
 
 El cuerpo del mail trae una tabla "RKG x Divisional" con los totales por divisional: usala para verificar el paso 2.
 
@@ -47,22 +48,7 @@ El Excel tiene estas hojas: **Base** (una fila por empleado de concesionario y m
 
 Salida: `estaciones.csv`, `mensual.csv`, `divisionales.csv`, `corte.csv`, `resumen.json` y `mail.html`.
 
-## Paso 3: actualizar la ficha
-
-Hay una ficha por divisional en `fichas.json` (slug y url). Reutilizala para que el link que ya compartió el usuario no cambie. Si la divisional no tiene ficha, creala con `create_from_type`, slug `7dfcf06e-b15d-4b48-aeaf-1d6edfc6d7a0` (tipo Data), título `Somos Equipo IV · Divisional <nombre>`, y agregala a `fichas.json`.
-
-1. `upload_asset` con los cuatro CSV (`estaciones.csv`, `mensual.csv`, `divisionales.csv`, `corte.csv`) y anotá cada `url` (`/_blob/...`).
-2. Armá los documentos en una carpeta **dentro del directorio de trabajo** (no en /tmp, `db_write_files` la rechaza):
-   ```bash
-   python3 -I $SK/docs_ficha.py <salida> <repo>/.dashdocs --estaciones /_blob/.. --mensual /_blob/.. --divisionales /_blob/.. --corte /_blob/..
-   ```
-3. Leé la versión actual de cada documento con `db_get` (`dash/meta`, `datasets/estaciones`, `datasets/mensual`, `datasets/divisionales`, `datasets/corte`, `files/index.html`) y escribilos todos juntos con `db_write_files`, `op: "set"` e `ifVersion`. En una ficha nueva, sin `ifVersion`.
-4. Borrá la carpeta `.dashdocs`.
-5. Mirá `data/users/<id de db_whoami>/check` con `db_get`. Si dice `failed`, leé `runs` y corregí. Si no existe, nadie abrió la ficha todavía: no es un error.
-
-La página es `ficha/index.html` de esta skill, y toma todo de los datos (divisional, fecha, mes, si es cierre). No hace falta tocarla para un corte nuevo. Si la cambiás, respetá las reglas del tipo Data (`<meta name="dash-one-writer">`, lo que depende de datos va en elementos `data-draw`, cada `<script>` tiene su propio scope y lo compartido va en `window`) y volvé a subir `files/index.html` a todas las fichas de `fichas.json`.
-
-## Paso 4: ficha para WhatsApp
+## Paso 3: ficha para WhatsApp
 
 ```bash
 python3 -I $SK/ficha_whatsapp.py <salida> <scratchpad>/wa.html
@@ -82,7 +68,7 @@ node $SK/render_png.js <scratchpad>/est.html <scratchpad>/<Estacion>_<AAAA-MM-DD
 
 Muestra altas vs meta, proyección, promedio de 6 meses, puesto en la divisional (por % de avance), un mensaje según cómo viene, las altas de los últimos 12 meses con la línea de la meta actual y los vendedores con sus altas de los últimos 6 meses. Trae nombres de empleados: es para el concesionario de esa estación. Entregásela con SendUserFile y guardala solo en el scratchpad, nunca en el repo.
 
-## Paso 5: borrador de mail en Outlook + fichas para adjuntar
+## Paso 4: borrador de mail en Outlook + fichas para adjuntar
 
 El usuario prefiere Outlook y adjunta las fichas él mismo (el conector de Outlook no acepta imágenes ni adjuntos). El cuerpo es **breve**: las fichas cuentan el detalle y también circulan por WhatsApp.
 
@@ -97,9 +83,10 @@ El usuario prefiere Outlook y adjunta las fichas él mismo (el conector de Outlo
 2. `outlook_create_draft`, `bodyType: "html"`, destinatario el que indique el usuario (la última vez fue julieta_bloise@aca.org.ar; si no dice nada, sin destinatario), asunto `Avance Somos Equipo IV – Divisional <Nombre> – al <dd/mm>` (o `– Cierre <mes>`). Cuerpo breve: saludo; qué se adjunta (ficha de la Divisional: altas vs meta, proyección, puesto y semáforo; ZIP con una ficha por estación: altas, proyección, 12 meses y vendedores); "Cómo venimos" en 5–6 viñetas cortas: altas vs meta (%) y proyección o cierre con altas/día necesarias, puesto y meses anteriores, tendencia del año vs año anterior, quiénes cumplieron y las que siguen, estaciones en cero con foco en las que venden habitualmente, altas sin meta; una línea aclarando que la proyección supone el ritmo actual; "Saludos,". Solo `<div><p><b><ul><li>`: Outlook rechaza `style`, `class`, `border`, `colspan` e imágenes. Nunca lo envíes.
 3. Mandale al usuario con SendUserFile (`display: "attach"`) la ficha divisional JPG y el ZIP de estaciones, para que los adjunte.
 4. Las fichas de estación traen nombres de empleados: quedan en el scratchpad, no en el repo.
+5. Registrá el mail en `fichas.json` (`ultimo_mail` con el internetMessageId y `ultimo_asunto`).
 
 Solo si el usuario lo pide, el borrador puede ir en Gmail con la ficha en el cuerpo (`mcp__Gmail__create_draft`, imagen `cid:att0` inline + PDF como referencias `sha256:<hash>:<ruta>`, con un destinatario provisorio porque Gmail lo exige).
 
 ## Qué contarle al usuario
 
-En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, la imagen para WhatsApp, el link de la ficha interactiva y el link del borrador de Outlook, recordándole adjuntar la ficha divisional y el ZIP. Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números de la ficha son una copia fija del Excel: se actualizan cuando se corre esta skill con un mail nuevo.
+En pocas líneas: cuántas altas lleva la divisional contra la meta, la proyección (o el cierre), el puesto en el ranking, cuántas estaciones cumplieron y cuáles venden habitualmente y este mes están en cero. Después, la imagen para WhatsApp y el link del borrador de Outlook, recordándole adjuntar la ficha divisional y el ZIP. Aclará que la proyección supone que el ritmo de lo que va del mes se mantiene hasta el final, y que los números son una copia fija del Excel del último mail.
