@@ -96,24 +96,16 @@ def ficha_oficina(o):
     R6=f'{ab(ULT[0])}–{ab(ULT[-1])}'
     def serie(vals): return " · ".join(str(v) for v in vals)
     def cel(R,tipo,x):
-        d=R[tipo][x][K]; return f'<td><b>{d["cant"]}</b> <span class="sm">{p(d["rk_pais"])} país</span></td>'
+        d=R[tipo][x][K]; div=f' · {p(d["rk_div"])} div.' if tipo=='empleados' and d.get('rk_div') else ''
+        return f'<td><b>{d["cant"]}</b> <span class="sm">{p(d["rk_pais"])} país{div}</span></td>'
     def ser(R,tipo,x): return f'<td class="sm">{serie(R[tipo][x][k]["cant"] for k in ULT)}</td>'
-    # vendedores de la oficina (solo si tiene más de uno)
+    # vendedores de la oficina
     mis=[x for x in EM if EM[x]['oficina']==o]
     mis=[x for x in mis if any(S['empleados'][x][k]['cant'] or G['empleados'][x][k]['cant'] for k in ULT)]
-    if len(mis)>1:
+    if mis:
         mis.sort(key=lambda x:(-S['empleados'][x][K]['cant'],-G['empleados'][x][K]['cant']))
         rows=''.join(f'<tr><td class="l">{e(EM[x]["nombre"])}</td>{cel(S,"empleados",x)}{cel(G,"empleados",x)}{ser(S,"empleados",x)}{ser(G,"empleados",x)}</tr>' for x in mis)
         body.append(f'<div class="sec"><h2>Vendedores de la oficina</h2><table><tr><th>Vendedor</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Vendedores que tienen a esta oficina como oficina habitual. Una venta cuenta para la oficina donde se hizo, por eso la suma puede no coincidir con el total de la oficina.</div></div>')
-    # ranking de oficinas de la divisional
-    orden=sorted(OF,key=lambda x:(-S['oficinas'][x][K]['cant'],-G['oficinas'][x][K]['cant'],OF[x]['nombre']))
-    rows=''.join(f'<tr class="{"me" if x==o else ""}"><td class="l">{S["oficinas"][x][K]["rk_div"]}. {e(OF[x]["nombre"])}</td>{cel(S,"oficinas",x)}{cel(G,"oficinas",x)}{ser(S,"oficinas",x)}{ser(G,"oficinas",x)}</tr>' for x in orden)
-    body.append(f'<div class="sec"><h2>Ranking de oficinas de la Divisional · {M["mes_nombre"]}</h2><table><tr><th>Oficina</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Ordenadas por socios del mes; el número es el puesto en socios dentro de la Divisional.</div></div>')
-    # ranking de vendedores de la divisional
-    xs=[x for x in EM if any(S['empleados'][x][k]['cant'] or G['empleados'][x][k]['cant'] for k in ULT)]
-    xs.sort(key=lambda x:(-(S['empleados'][x][K]['cant']+G['empleados'][x][K]['cant']),-S['empleados'][x][K]['cant'],EM[x]['nombre']))
-    rows=''.join(f'<tr class="{"me" if EM[x]["oficina"]==o else ""}"><td class="l">{e(EM[x]["nombre"])}<br><span class="sm">{e(OF[EM[x]["oficina"]]["nombre"]) if EM[x]["oficina"] else ""}</span></td>{cel(S,"empleados",x)}{cel(G,"empleados",x)}{ser(S,"empleados",x)}{ser(G,"empleados",x)}</tr>' for x in xs)
-    body.append(f'<div class="sec"><h2>Ranking de vendedores de la Divisional · {M["mes_nombre"]}</h2><table><tr><th>Vendedor</th><th>Socios {ab(K)}</th><th>Seguros {ab(K)}</th><th>Socios {R6}</th><th>Seguros {R6}</th></tr>{rows}</table><div class="nota">Ordenado por socios + seguros del mes.</div></div>')
     # divisional en el país y aporte de la oficina
     def fila(t,vals,act,cls=''):
         return f'<tr class="{cls}"><td class="l">{t}</td><td><b>{act}</b></td><td class="sm">{serie(vals)}</td></tr>'
