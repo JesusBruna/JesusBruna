@@ -95,6 +95,10 @@ python3 $SK/placa_whatsapp.py datos/cx_$F/resumen.json datos/cx_$F/entrenamiento
 
 Imagen de 1080 px con las 25 estaciones de la divisional: Y-CX del año, últimos 30 días, puesto país y cursada +YPF. No lleva nombres de empleados ni comentarios de clientes. Mirala antes de mandarla y pasásela con `SendUserFile`, junto con un texto corto para WhatsApp.
 
+### Fichas por estación
+
+`python3 scripts/fichas_estaciones.py datos/cx_<fecha>/resumen.json datos/cx_<fecha>/entrenamiento.json informes/cx_<fecha>/fichas` → una PNG por estación (1080x1350) y un PDF con las 25. Incluye nombres de empleados con cursos pendientes: es para el gestor y cada entrenador, no para el grupo general. Sin datos de clientes.
+
 ### Cierre
 
 1. **Borrador de reclasificación** a `informes.im@ypf.com`, en HTML simple, con el resumen de lo que se pide. Avisale al usuario que tiene que adjuntar a mano el Excel de reclasificación, porque el conector no adjunta archivos.
