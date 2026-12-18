@@ -19,4 +19,7 @@ def css(theme='light'):
         for s in g['styles']:
             fam=s.get('family',g['family'])
             out.append(f".{s['name']}{{font-family:var(--font-{fam});font-size:{s['fontSize']};line-height:{s['lineHeight']};font-weight:{s['fontWeight']};"+(f"letter-spacing:{s['letterSpacing']};" if s.get('letterSpacing') else '')+'}')
-    return ''.join(out)+'\n'+open(os.path.join(D,'bundle.css')).read()
+    b=open(os.path.join(D,'bundle.css')).read()
+    imports=re.findall(r'@import\s+url\([^)]*\)\s*;',b)   # @import tiene que ir al principio de la hoja
+    for i in imports: b=b.replace(i,'')
+    return ''.join(imports)+'\n'+''.join(out)+'\n'+b
