@@ -12,9 +12,9 @@ Cada pocos días Gestión Operativa manda el avance de altas de socios hechas po
 
 El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`), nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
 
-## Diseño: sistema Lumen
+## Diseño
 
-Todo lo visual (ficha divisional y fichas por estación) usa el sistema de diseño Lumen. Los tokens y componentes están en `lumen/` en la raíz del repo (`tokens.json`, `bundle.css` y `lumen.py`), copiados del artifact Lumen. Las reglas: colores menta y grafito, tipografías Sora y Plus Jakarta Sans, la escala de espaciado y los radios. No inventes colores ni tamaños. La FichaProyecto mantiene siempre el mismo orden: código y estado, título, responsable, barra de avance, hasta 3 KPIs y "Actualizado". Los estados siempre llevan una palabra, nunca solo un color. Sin emojis ni signos de exclamación.
+Las fichas mantienen el formato de siempre (1080 px de ancho): encabezado con el número grande y la barra de avance, tres KPIs, "Dónde estamos" y el semáforo de estaciones; en la de cada estación, el mensaje, las altas por mes y los vendedores. Los colores y tipografías son los del sistema Lumen (`lumen/` en la raíz del repo): menta y grafito, Sora para títulos y números, Plus Jakarta Sans para el texto. No inventes colores: usá las variables definidas en el `:root` de cada ficha.
 
 ## Paso 1: encontrar el último mail
 
