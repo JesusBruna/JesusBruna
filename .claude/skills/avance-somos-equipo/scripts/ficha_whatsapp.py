@@ -1,68 +1,76 @@
 #!/usr/bin/env python3
-"""Arma la ficha para WhatsApp (HTML 1080 px de ancho) desde la salida de analizar.py.
+"""Ficha de la divisional para WhatsApp, con el sistema de diseño Lumen (columna de 428 px).
 
 Uso:  python3 ficha_whatsapp.py <carpeta_salida_de_analizar> <archivo.html>
-Luego: node render_png.js <archivo.html> <archivo.png>
+Luego: node render_png.js <archivo.html> <archivo.jpg|png>   (sale a 1284 px de ancho)
 """
-import csv, html, json, os, sys
+import csv, json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'lumen'))  # <repo>/lumen
+from lumen import page, ficha, kpi, sec, bar, chart, pct, num, E
+
 src, out = sys.argv[1], sys.argv[2]
 r = json.load(open(os.path.join(src, 'resumen.json')))
 c = next(csv.DictReader(open(os.path.join(src, 'corte.csv'))))
 est = list(csv.DictReader(open(os.path.join(src, 'estaciones.csv'))))
-E = html.escape
+men = list(csv.DictReader(open(os.path.join(src, 'mensual.csv'))))
 cierre = c['cierre'] == 'si'
+AB = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+dia, dias = int(c['dia']), int(c['dias'])
+
+def estado_est(act, meta):
+    if meta and act >= meta: return ('Completo', 'ok')
+    proy = round(act * dias / dia) if dia else act
+    if act == 0: return ('Sin altas', 'danger')
+    if cierre: return ('No llegó', 'warn')
+    return ('En curso', 'info') if proy >= meta else ('Atención', 'warn')
+
 for e in est:
     e['meta'] = int(e['meta']); e['actual'] = int(e['actual'])
     e['pct'] = e['actual'] / e['meta'] if e['meta'] else 0
-    e['col'] = '#2e9e4f' if e['pct'] >= 1 else ('#f0b429' if e['pct'] >= .5 else '#e5484d')
 est.sort(key=lambda e: (-e['pct'], -e['actual'], e['estacion']))
-pct = r['avance']; pmes = r['dia'] / r['dias']
-filas = ''.join(f'<div class="st"><i style="background:{e["col"]}"></i><span class="n">{E(e["estacion"])}</span>'
-                f'<span class="v"><b>{e["actual"]}</b>/{e["meta"]}</span></div>' for e in est)
-foco = ', '.join(E(n) for n, _ in r['cero_fuertes'][:6]) or '—'
+
+avance = r['avance']
+if r['actual'] >= r['meta']: estado = ('Completo', 'ok')
+elif cierre: estado = ('No llegó', 'warn')
+elif r['proyeccion'] >= r['meta']: estado = ('En curso', 'info')
+else: estado = ('Atención', 'warn')
+k1 = kpi('Altas', num(r['actual']), f'de {num(r["meta"])} de meta')
+k2 = (kpi('Faltaron', num(r['falta']), 'para la meta') if cierre
+      else kpi('Proyección', f'~{num(r["proyeccion"])}', f'faltan {num(r["falta"])}, ~{r["por_dia"]} por día'))
+k3 = kpi('Ranking', f'{r["ranking"]}°', 'de 8 divisionales')
+fecha = c['fecha_corte']
+cab = ficha(f'SE4-{c["codigo"]}-{c["mes"]}', estado, f'Divisional {c["divisional"]}',
+            f'Somos Equipo IV · nuevas asociaciones de {c["mes_nombre"]}' + ('' if cierre else f' al {fecha[:5]}'),
+            'Avance de la meta', avance, [k1, k2, k3], fecha)
+
 ok = ', '.join(E(n) for n in r['cumplen']) or 'ninguna todavía'
-if cierre:
-    k3 = ('Cierre del mes', f'{pct:.0%}', 'de la meta')
-    k4 = ('Faltaron', str(r['falta']), 'para la meta')
-else:
-    k3 = ('Proyección', f'~{r["proyeccion"]}', 'al ritmo actual')
-    k4 = ('Faltan', str(r['falta']), f'~{r["por_dia"]} por día')
-html_ = f'''<!doctype html><html><head><meta charset="utf-8"><style>
-*{{box-sizing:border-box}}body{{margin:0;width:1080px;font-family:"Inter","Segoe UI",Arial,sans-serif;background:#eef2f7;color:#14213d}}
-.top{{background:linear-gradient(130deg,#0f3266,#1f5fae 60%,#2f86d6);color:#fff;padding:56px 60px 48px;position:relative;overflow:hidden}}
-.top:after{{content:"";position:absolute;right:-90px;top:-90px;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.08)}}
-.ey{{font-size:24px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}}
-h1{{font-size:58px;margin:10px 0 34px;font-weight:800;line-height:1.05}}
-.big{{display:flex;align-items:baseline;gap:18px}}.big b{{font-size:150px;line-height:.9;font-weight:800}}.big span{{font-size:40px;opacity:.9}}
-.bar{{position:relative;height:30px;border-radius:99px;background:rgba(255,255,255,.2);margin:34px 0 14px}}
-.bar>div{{height:100%;border-radius:99px;background:#ffd166;width:{min(pct,1)*100:.1f}%}}
-.bar>i{{position:absolute;left:{pmes*100:.1f}%;top:-9px;bottom:-9px;width:4px;background:#fff;border-radius:2px}}
-.bl{{display:flex;justify-content:space-between;font-size:26px;opacity:.95}}
-.kp{{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:34px 60px 0}}
-.k{{background:#fff;border-radius:22px;padding:26px 28px;box-shadow:0 4px 14px rgba(20,33,61,.08)}}
-.k small{{font-size:24px;color:#5b6b85}}.k b{{display:block;font-size:64px;font-weight:800;margin:4px 0}}.k span{{font-size:22px;color:#5b6b85}}
-.box{{margin:26px 60px 0;background:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 4px 14px rgba(20,33,61,.08)}}
-.box h2{{margin:0 0 16px;font-size:30px}}.box p{{margin:8px 0;font-size:27px;line-height:1.35}}
-.grid{{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px}}
-.st{{display:flex;align-items:center;gap:14px;font-size:26px;padding:6px 0;border-bottom:1px solid #edf0f5}}
-.st i{{width:20px;height:20px;border-radius:50%;flex:none}}.st .n{{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.st .v{{color:#5b6b85}}.st .v b{{color:#14213d}}
-.lg{{display:flex;gap:28px;font-size:22px;color:#5b6b85;margin-top:16px}}.lg i{{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:-1px}}
-.ft{{padding:26px 60px 40px;font-size:21px;color:#5b6b85}}
-</style></head><body>
-<div class="top"><div class="ey">Somos Equipo IV · Divisional {E(c["divisional"])}</div>
-<h1>Nuevas asociaciones<br>{E(c["mes_nombre"].capitalize())} · al {E(c["fecha_corte"][:5])}</h1>
-<div class="big"><b>{r["actual"]}</b><span>de {r["meta"]} de meta · {pct:.0%}</span></div>
-<div class="bar"><div></div><i></i></div>
-<div class="bl"><span>Avance vs meta {pct:.0%}</span><span>{"Mes cerrado" if cierre else f"Mes transcurrido {pmes:.0%}"}</span></div></div>
-<div class="kp"><div class="k"><small>{k3[0]}</small><b>{k3[1]}</b><span>{k3[2]}</span></div>
-<div class="k"><small>{k4[0]}</small><b>{k4[1]}</b><span>{k4[2]}</span></div>
-<div class="k"><small>Ranking país</small><b>{r["ranking"]}°</b><span>de 8 divisionales</span></div></div>
-<div class="box"><h2>Dónde estamos</h2>
-<p>✅ <b>Cumplieron:</b> {ok}.</p>
-<p>🎯 <b>Foco:</b> venden habitualmente y {"cerraron" if cierre else "están"} en cero: {foco}.</p>
-<p>📊 Mes anterior: <b>{r["mes_anterior"]}</b> · hace dos meses: <b>{r["dos_meses_antes"]}</b>.</p></div>
-<div class="box"><h2>Estaciones (altas / meta)</h2><div class="grid">{filas}</div>
-<div class="lg"><span><i style="background:#2e9e4f"></i>Meta cumplida</span><span><i style="background:#f0b429"></i>50% o más</span><span><i style="background:#e5484d"></i>Menos del 50%</span></div></div>
-<div class="ft">Fuente: informe Somos Equipo IV de Gestión Operativa al {E(c["fecha_corte"])}.{" Proyección: ritmo de lo que va del mes hasta fin de mes." if not cierre else ""}</div>
-</body></html>'''
-open(out, 'w').write(html_)
+foco = ', '.join(f'{E(n)} ({str(p).replace(".", ",")})' for n, p in r['cero_fuertes'][:6]) or 'ninguna'
+donde = (f'<p class="body">{"Mes cerrado." if cierre else f"Pasó el {pct(dia / dias)} del mes y llevamos el {pct(avance)} de la meta."}</p>'
+         f'<div class="it"><span class="label ok">cumplieron</span><span class="body">{ok}</span></div>'
+         f'<div class="it"><span class="label danger">foco</span><span class="body">Venden habitualmente y {"cerraron" if cierre else "están"} en cero: {foco}.</span>'
+         f'<span class="body-sm muted">Entre paréntesis, su promedio mensual de los últimos 6 meses.</span></div>'
+         f'<div class="it"><span class="label muted">meses anteriores</span><span class="body">{num(r["mes_anterior"])} el mes pasado, {num(r["dos_meses_antes"])} hace dos meses.</span></div>')
+
+# evolución: últimos 7 meses de la divisional
+ult = men[-7:]
+evo = chart([int(x['divisional']) for x in ult], [AB[int(x['mes'][5:]) - 1] for x in ult])
+nota_evo = 'El último mes está en curso.' if not cierre else ''
+
+items = ''
+for e in est:
+    lab, tone = estado_est(e['actual'], e['meta'])
+    items += (f'<div class="it"><div class="row"><span class="body" style="font-weight:600">{E(e["estacion"])}</span>'
+              f'<span class="body-sm"><b>{e["actual"]}</b> de {e["meta"]}</span></div>'
+              f'{bar(e["pct"], label=e["estacion"])}'
+              f'<div class="row"><span class="body-sm {tone}">{lab}</span><span class="body-sm muted">{pct(e["pct"])}</span></div></div>')
+sin_meta = ''
+if r['sin_meta']:
+    sin_meta = 'Suman además, sin meta asignada: ' + '; '.join(f'{E(a)} – {E(b)} ({n})' for a, b, n in r['sin_meta']) + '.'
+
+body = [cab,
+        sec('Dónde estamos', donde),
+        sec('Altas por mes', evo, nota_evo),
+        sec('Estaciones', f'<div class="list">{items}</div>', sin_meta),
+        f'<p class="nota body-sm muted">Fuente: informe Somos Equipo IV de Gestión Operativa al {E(fecha)}.'
+        + ('' if cierre else ' La proyección supone que se mantiene el ritmo de lo que va del mes.') + '</p>']
+open(out, 'w').write(page(f'Somos Equipo IV – {c["divisional"]}', ''.join(body)))

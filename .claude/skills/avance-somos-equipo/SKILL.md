@@ -13,6 +13,10 @@ Cada pocos días Gestión Operativa manda el avance de altas de socios hechas po
 
 El usuario es coordinador comercial y no programador. Entregale siempre la imagen (con SendUserFile, `display: "render"`) y el link de la ficha, nunca un `.py`, `.csv` ni una ruta del repo. Escribile en español rioplatense. No mandes ningún mail sin que lo confirme.
 
+## Diseño: sistema Lumen
+
+Todo lo visual (tablero, ficha divisional y fichas por estación) usa el sistema de diseño Lumen. Los tokens y componentes están en `lumen/` en la raíz del repo (`tokens.json`, `bundle.css` y `lumen.py`), copiados del artifact Lumen. Las reglas: colores menta y grafito, tipografías Sora y Plus Jakarta Sans, la escala de espaciado y los radios. No inventes colores ni tamaños. La FichaProyecto mantiene siempre el mismo orden: código y estado, título, responsable, barra de avance, hasta 3 KPIs y "Actualizado". Los estados siempre llevan una palabra, nunca solo un color. Sin emojis ni signos de exclamación. El tablero (`ficha/index.html`) mapea las variables del host a los tokens Lumen dentro de `.se-wrap`.
+
 ## Paso 1: encontrar el último mail
 
 Buscá en Outlook (conector Microsoft 365) con `outlook_email_search`, `query: "Ingresos Somos Equipo IV"`. Ordená vos los resultados por fecha y tomá el más nuevo de `Fernando_Cancelmo@aca.org.ar` (si no está, sirve el reenvío de otra persona con el mismo asunto). Del asunto sacá:

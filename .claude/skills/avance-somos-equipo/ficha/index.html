@@ -1,84 +1,97 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
-.se-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
-.se-banner{position:relative;overflow:hidden;border-radius:calc(var(--cds-radius)*2);padding:var(--cds-pad-xl);background:linear-gradient(120deg,#123a73 0%,#1f5fae 60%,#2f86d6 100%);color:#fff}
-.se-banner::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
-.se-eyebrow{font-size:var(--cds-font-size-caption);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin:0}
-.se-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(24px,4vw,36px);margin:6px 0 var(--cds-gap-md);line-height:1.15}
-.se-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md)}
-.se-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
-.se-kpi-l{font-size:var(--cds-font-size-caption);opacity:.85}
-.se-kpi-v{font-family:var(--font-anthropic-serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
-.se-kpi-s{font-size:var(--cds-font-size-caption);opacity:.8;margin-top:2px}
-.se-prog{margin-top:var(--cds-gap-lg)}
-.se-prog-top{display:flex;justify-content:space-between;font-size:var(--cds-font-size-caption);opacity:.9;margin-bottom:6px;gap:8px;flex-wrap:wrap}
-.se-bar{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.18);overflow:visible}
-.se-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#ffd166;width:0}
-.se-bar-mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
-.se-bar-mark span{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.9}
-.se-lead{margin:calc(var(--cds-gap-lg) + 14px) 0 0;font-size:var(--cds-font-size-body);line-height:1.5;max-width:70ch}
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sora:wght@400;600&display=swap");
+/* Sistema de diseño Lumen (https://claude.ai/artifact/PatuoAk98PzxQTrovyS5k4): tokens copiados de lumen/tokens.json */
+.se-wrap{--surface-100:#f4f8f6;--surface-200:#ffffff;--surface-300:#e8f1ed;--ink:#1c2421;--ink-muted:#4a5a54;--border:#d3e2db;--border-strong:#6f8a80;--brand:#5fd8b0;--on-brand:#0c1a15;--brand-strong:#0f7a5c;--brand-soft:#d9f4ea;--accent:#9ad7ee;--on-accent:#0c1a15;--accent-strong:#1a6f8f;--accent-soft:#dff1f8;--status-ok:#0f7a5c;--status-ok-soft:#d9f4ea;--status-warn:#8a5a00;--status-warn-soft:#fdf0cc;--status-danger:#b3364a;--status-danger-soft:#fbe3e7;--status-info:#1a6f8f;--status-info-soft:#dff1f8;--focus-ring:#0f7a5c;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--radius-sm:8px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-pill:999px;--shadow-sm:0 1px 2px rgba(16, 32, 26, 0.04), 0 4px 12px rgba(16, 32, 26, 0.05);--shadow-md:0 2px 4px rgba(16, 32, 26, 0.05), 0 12px 32px rgba(16, 32, 26, 0.08);--shadow-glow:0 0 0 1px rgba(95, 216, 176, 0.35), 0 8px 32px rgba(95, 216, 176, 0.22);--font-display:"Sora", "Plus Jakarta Sans", system-ui, sans-serif;--font-sans:"Plus Jakarta Sans", system-ui, sans-serif;--font-mono:"JetBrains Mono", ui-monospace, monospace;
+--color-fg:var(--ink);--color-fg-muted:var(--ink-muted);--color-panel:var(--surface-200);--color-border-line:var(--border);--color-bg:var(--surface-200);
+--color-ok:var(--status-ok);--color-warn:var(--status-warn);--color-bad:var(--status-danger);
+--cds-chart-muted:var(--brand);--cds-chart-grid:var(--surface-300);--cds-chart-reference:var(--border-strong);--cds-chart-axis:var(--border-strong);--cds-text-secondary:var(--ink-muted);
+--cds-surface-popover:var(--surface-200);--cds-border:var(--border);--cds-shadow-popover:var(--shadow-md)}
+.se-wrap .display{font-family:var(--font-display);font-size:48px;line-height:52px;font-weight:600;letter-spacing:-0.02em;}.se-wrap .headline{font-family:var(--font-display);font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.015em;}.se-wrap .title{font-family:var(--font-display);font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.01em;}.se-wrap .body-lg{font-family:var(--font-sans);font-size:17px;line-height:26px;font-weight:400;}.se-wrap .body{font-family:var(--font-sans);font-size:15px;line-height:22px;font-weight:400;}.se-wrap .body-sm{font-family:var(--font-sans);font-size:13px;line-height:20px;font-weight:400;}.se-wrap .label{font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.06em;}.se-wrap .metric{font-family:var(--font-display);font-size:32px;line-height:36px;font-weight:600;letter-spacing:-0.01em;}.se-wrap .metric-sm{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:600;}.se-wrap .code{font-family:var(--font-mono);font-size:13px;line-height:20px;font-weight:400;}
+.se-wrap{display:flex;flex-direction:column;gap:var(--space-6);font-family:var(--font-sans);color:var(--ink);background:var(--surface-100);padding:var(--space-5);border-radius:var(--radius-xl)}
+.se-banner{display:flex;flex-direction:column;gap:var(--space-4);border-radius:var(--radius-lg);padding:var(--space-5);background:var(--surface-200);border:1px solid var(--border);box-shadow:var(--shadow-glow);color:var(--ink)}
+.se-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.se-eyebrow{margin:0;color:var(--ink-muted)}
+.se-title{margin:0;color:var(--ink)}
+.se-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-3)}
+.se-kpi{display:flex;flex-direction:column;gap:var(--space-1);background:var(--surface-300);border-radius:var(--radius-md);padding:var(--space-3)}
+.se-kpi-l{color:var(--ink-muted)}
+.se-kpi-v{color:var(--ink);font-variant-numeric:tabular-nums}
+.se-kpi-s{color:var(--ink-muted)}
+.se-prog{display:flex;flex-direction:column;gap:var(--space-2)}
+.se-prog-top{display:flex;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;color:var(--ink)}
+.se-bar{position:relative;height:8px;border-radius:var(--radius-pill);background:var(--surface-300);overflow:visible;margin-bottom:var(--space-4)}
+.se-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-pill);background:var(--brand-strong);width:0}
+.se-bar-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.se-bar-mark span{position:absolute;top:16px;transform:translateX(-50%);white-space:nowrap;color:var(--ink-muted);font-size:12px;line-height:16px}
+.se-lead{margin:0;max-width:70ch;color:var(--ink)}
 .se-lead b{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:no-preference){.se-bar-fill{transition:width var(--cds-dur-slow) var(--cds-ease-out)}}
-.se-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--cds-gap-md);flex-wrap:wrap}
-.se-sec-h h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
-.se-chips{display:flex;gap:6px;flex-wrap:wrap}
-.se-chip{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:5px 12px;font-size:var(--cds-font-size-caption);cursor:pointer;font-family:inherit}
-.se-chip.is-on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
-.se-chip i{font-style:normal;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
-.se-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md);min-height:120px}
-.se-f{position:relative;text-align:left;font-family:inherit;color:inherit;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);cursor:pointer;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--st)}
-.se-f:hover{box-shadow:var(--cds-shadow-popover)}
+@media (prefers-reduced-motion:no-preference){.se-bar-fill{transition:width .4s ease-out}}
+.se-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap}
+.se-sec-h h2{margin:0;color:var(--ink)}
+.se-chips{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.se-chip{font-family:var(--font-sans);font-size:14px;line-height:20px;font-weight:600;border:1px solid var(--border-strong);background:var(--surface-200);color:var(--ink);border-radius:var(--radius-pill);padding:var(--space-2) var(--space-4);cursor:pointer}
+.se-chip:hover{background:var(--surface-300)}
+.se-chip.is-on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.se-chip:focus-visible,.se-f:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.se-chip i{font-style:normal;margin-left:var(--space-1);font-variant-numeric:tabular-nums}
+.se-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-4);margin-top:var(--space-4);min-height:120px}
+.se-f{position:relative;text-align:left;font-family:var(--font-sans);color:var(--ink);background:var(--surface-200);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--space-4);cursor:pointer;display:flex;flex-direction:column;gap:var(--space-2)}
+.se-f:hover{box-shadow:var(--shadow-md)}
 .se-f.is-open{grid-column:1/-1}
-.se-f-n{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-body)}
-.se-f-c{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.se-f-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.se-f-v{font-family:var(--font-anthropic-serif);font-size:28px;font-variant-numeric:tabular-nums}
-.se-f-v small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.se-pill{font-size:11px;font-weight:var(--cds-font-weight-medium);color:#fff;background:var(--st);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
-.se-mini{height:6px;border-radius:999px;background:var(--cds-chart-grid);overflow:hidden}
-.se-mini>div{height:100%;background:var(--st);border-radius:999px}
+.se-f-n{font-family:var(--font-display);font-size:17px;line-height:26px;font-weight:600;color:var(--ink)}
+.se-f-c{font-size:13px;line-height:20px;color:var(--ink-muted)}
+.se-f-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+.se-f-v{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.se-f-v small{font-family:var(--font-sans);font-size:13px;line-height:20px;font-weight:400;color:var(--ink-muted)}
+.se-pill{display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.se-pill--ok{background:var(--status-ok-soft);color:var(--status-ok)}
+.se-pill--warn{background:var(--status-warn-soft);color:var(--status-warn)}
+.se-pill--bad{background:var(--status-danger-soft);color:var(--status-danger)}
+.se-mini{height:8px;border-radius:var(--radius-pill);background:var(--surface-300);overflow:hidden}
+.se-mini>div{height:100%;background:var(--brand-strong);border-radius:var(--radius-pill)}
 .se-spark{width:100%;height:42px;display:block}
 .se-f.is-open .se-spark{max-width:340px}
-.se-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-sm);margin-top:4px}
-.se-det div{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.se-det b{display:block;font-size:var(--cds-font-size-body);color:var(--color-fg);font-variant-numeric:tabular-nums}
-.se-det p{grid-column:1/-1;margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg)}
-.se-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
-.se-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
-.se-card h3{margin:0 0 4px;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
-.se-card .se-sub{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.se-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-3);border-top:1px solid var(--border);padding-top:var(--space-3);margin-top:var(--space-1)}
+.se-det div{font-size:13px;line-height:20px;color:var(--ink-muted);background:var(--surface-300);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3)}
+.se-det b{display:block;font-family:var(--font-display);font-size:17px;line-height:26px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.se-det p{grid-column:1/-1;margin:0;font-size:13px;line-height:20px;color:var(--ink)}
+.se-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--space-6)}
+.se-card{background:var(--surface-200);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--space-5)}
+.se-card h3{margin:0 0 var(--space-1);color:var(--ink)}
+.se-card .se-sub{margin:0 0 var(--space-3);font-size:13px;line-height:20px;color:var(--ink-muted)}
 .se-chart{position:relative;min-height:220px}
 .se-chart svg{display:block;width:100%}
-.se-chart text{fill:var(--cds-text-secondary);font-size:11px}
-.se-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap;opacity:0}
-.se-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
-.se-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
-.se-legend > span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-.se-empty{grid-column:1/-1;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.se-chart text{fill:var(--ink-muted);font-size:12px;font-family:var(--font-sans)}
+.se-tip{position:absolute;pointer-events:none;background:var(--surface-200);border:1px solid var(--border);box-shadow:var(--shadow-md);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-2);font-size:13px;line-height:20px;color:var(--ink);white-space:nowrap;opacity:0}
+.se-foot{font-size:13px;line-height:20px;color:var(--ink-muted);margin:0}
+.se-legend{display:flex;gap:var(--space-4);flex-wrap:wrap;font-size:13px;line-height:20px;color:var(--ink-muted);margin-top:var(--space-2)}
+.se-empty{grid-column:1/-1;color:var(--ink-muted);font-size:13px;line-height:20px}
 </style>
 
 <div class="se-wrap">
   <section class="se-banner" id="banner" data-embeddable>
-    <p class="se-eyebrow">Somos Equipo IV · Divisional <span data-draw="c-div" data-source="corte" data-field="divisional" data-row="0">—</span> · ingresos al <span data-draw="c-fecha" data-source="corte" data-field="fecha_corte" data-row="0">—</span></p>
-    <h1 class="se-title">Avance de nuevas asociaciones — <span data-draw="c-mes" data-source="corte" data-field="mes_nombre" data-row="0">—</span></h1>
+    <div class="se-head"><span class="code" style="color:var(--ink-muted)" data-draw="c-code">SE4</span><span class="se-pill" data-draw="c-estado"></span></div>
+    <p class="se-eyebrow body-sm">Somos Equipo IV · Divisional <span data-draw="c-div" data-source="corte" data-field="divisional" data-row="0">—</span> · ingresos al <span data-draw="c-fecha" data-source="corte" data-field="fecha_corte" data-row="0">—</span></p>
+    <h1 class="se-title headline">Avance de nuevas asociaciones — <span data-draw="c-mes" data-source="corte" data-field="mes_nombre" data-row="0">—</span></h1>
     <div class="se-hero">
-      <div class="se-kpi" id="kpi-dic"><div class="se-kpi-l">Asociaciones del mes</div><div class="se-kpi-v dash-skeleton" data-draw="k-dic" data-source="resumen" data-field="actual" data-row="0">—</div><div class="se-kpi-s">al <span data-draw="c-fecha2" data-source="corte" data-field="fecha_corte" data-row="0">—</span></div></div>
-      <div class="se-kpi" id="kpi-meta"><div class="se-kpi-l">Meta del mes</div><div class="se-kpi-v dash-skeleton" data-draw="k-meta" data-source="resumen" data-field="meta" data-row="0">—</div><div class="se-kpi-s">suma de metas por estación</div></div>
-      <div class="se-kpi" id="kpi-proy"><div class="se-kpi-l">Proyección de cierre</div><div class="se-kpi-v dash-skeleton" data-draw="k-proy" data-source="resumen" data-field="proyeccion" data-row="0">—</div><div class="se-kpi-s">al ritmo de lo que va del mes</div></div>
-      <div class="se-kpi" id="kpi-rank"><div class="se-kpi-l">Ranking país</div><div class="se-kpi-v dash-skeleton" data-draw="k-rank" data-source="resumen" data-field="ranking" data-row="0">—</div><div class="se-kpi-s">entre 8 divisionales, este mes</div></div>
+      <div class="se-kpi" id="kpi-dic"><div class="se-kpi-l body-sm">Asociaciones del mes</div><div class="se-kpi-v metric dash-skeleton" data-draw="k-dic" data-source="resumen" data-field="actual" data-row="0">—</div><div class="se-kpi-s body-sm">al <span data-draw="c-fecha2" data-source="corte" data-field="fecha_corte" data-row="0">—</span></div></div>
+      <div class="se-kpi" id="kpi-meta"><div class="se-kpi-l body-sm">Meta del mes</div><div class="se-kpi-v metric dash-skeleton" data-draw="k-meta" data-source="resumen" data-field="meta" data-row="0">—</div><div class="se-kpi-s body-sm">suma de metas por estación</div></div>
+      <div class="se-kpi" id="kpi-proy"><div class="se-kpi-l body-sm">Proyección de cierre</div><div class="se-kpi-v metric dash-skeleton" data-draw="k-proy" data-source="resumen" data-field="proyeccion" data-row="0">—</div><div class="se-kpi-s body-sm">al ritmo de lo que va del mes</div></div>
+      <div class="se-kpi" id="kpi-rank"><div class="se-kpi-l body-sm">Ranking país</div><div class="se-kpi-v metric dash-skeleton" data-draw="k-rank" data-source="resumen" data-field="ranking" data-row="0">—</div><div class="se-kpi-s body-sm">entre 8 divisionales, este mes</div></div>
     </div>
     <div class="se-prog" id="progreso">
-      <div class="se-prog-top"><span>Avance vs meta: <b data-draw="k-av" data-source="resumen" data-field="avance" data-row="0">—</b></span><span>Mes transcurrido: <b data-draw="k-mes">—</b></span></div>
+      <div class="se-prog-top body-sm"><span>Avance vs meta: <b data-draw="k-av" data-source="resumen" data-field="avance" data-row="0">—</b></span><span>Mes transcurrido: <b data-draw="k-mes">—</b></span></div>
       <div class="se-bar" data-draw="barra" role="img" aria-label="Avance contra la meta del mes"></div>
     </div>
-    <p class="se-lead se-cierre" id="lectura-cierre" data-read lang="es" hidden>Mes cerrado: faltaron <b data-draw="k-falta2" data-source="resumen" data-field="falta" data-row="0">—</b> altas para la meta. Cumplieron <b data-draw="k-cumplen2" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero2" data-source="resumen" data-field="en_cero" data-row="0">—</b> no registraron altas.</p>
-    <p class="se-lead se-curso" id="lectura" data-read lang="es">Para llegar a la meta faltan <b data-draw="k-falta" data-source="resumen" data-field="falta" data-row="0">—</b> altas en los <b data-draw="k-dias">—</b> días que quedan, unas <b data-draw="k-xdia" data-source="resumen" data-field="por_dia" data-row="0">—</b> por día. Ya cumplieron <b data-draw="k-cumplen" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero" data-source="resumen" data-field="en_cero" data-row="0">—</b> todavía no registran altas este mes.</p>
+    <p class="se-lead body se-cierre" id="lectura-cierre" data-read lang="es" hidden>Mes cerrado: faltaron <b data-draw="k-falta2" data-source="resumen" data-field="falta" data-row="0">—</b> altas para la meta. Cumplieron <b data-draw="k-cumplen2" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero2" data-source="resumen" data-field="en_cero" data-row="0">—</b> no registraron altas.</p>
+    <p class="se-lead body se-curso" id="lectura" data-read lang="es">Para llegar a la meta faltan <b data-draw="k-falta" data-source="resumen" data-field="falta" data-row="0">—</b> altas en los <b data-draw="k-dias">—</b> días que quedan, unas <b data-draw="k-xdia" data-source="resumen" data-field="por_dia" data-row="0">—</b> por día. Ya cumplieron <b data-draw="k-cumplen" data-source="resumen" data-field="cumplen" data-row="0">—</b> estaciones y <b data-draw="k-cero" data-source="resumen" data-field="en_cero" data-row="0">—</b> todavía no registran altas este mes.</p>
   </section>
 
   <section id="estaciones">
     <div class="se-sec-h">
-      <h2>Fichas por estación</h2>
+      <h2 class="title">Fichas por estación</h2>
       <div class="se-chips" role="group" aria-label="Filtrar estaciones">
         <button class="se-chip is-on" data-f="todas" aria-pressed="true">Todas<i data-draw="n-todas"></i></button>
         <button class="se-chip" data-f="ok" aria-pressed="false">Cumplieron<i data-draw="n-ok"></i></button>
@@ -86,18 +99,18 @@
         <button class="se-chip" data-f="cero" aria-pressed="false">Sin altas<i data-draw="n-cero"></i></button>
       </div>
     </div>
-    <div class="se-legend"><span style="--c:var(--color-ok)">Meta cumplida</span><span style="--c:var(--color-warn)">50% o más</span><span style="--c:var(--color-bad)">Menos del 50%</span><span style="--c:transparent">Tocá una ficha para ver el detalle · barras: <span data-draw="c-rango">—</span></span></div>
+    <div class="se-legend"><span>Estados: Completo (meta cumplida), En curso (50% o más), Atención (menos del 50%), Sin altas.</span><span>Tocá una ficha para ver el detalle · barras: <span data-draw="c-rango">—</span></span></div>
     <div class="se-grid dash-skeleton" data-draw="fichas" data-source="estaciones"></div>
   </section>
 
   <div class="se-two">
     <section class="se-card" id="evolucion" data-embeddable>
-      <h3>Evolución mensual de la Divisional</h3>
+      <h3 class="title">Evolución mensual de la Divisional</h3>
       <p class="se-sub">Asociaciones por mes en el año. El último mes, al <span data-draw="c-fecha3" data-source="corte" data-field="fecha_corte" data-row="0">—</span>.</p>
       <div class="se-chart" data-draw="evol" data-source="mensual"></div>
     </section>
     <section class="se-card" id="ranking" data-embeddable>
-      <h3>Ranking de divisionales del mes</h3>
+      <h3 class="title">Ranking de divisionales del mes</h3>
       <p class="se-sub">Asociaciones de concesionarios al <span data-draw="c-fecha4" data-source="corte" data-field="fecha_corte" data-row="0">—</span>.</p>
       <div class="se-chart" data-draw="rank" data-source="divisionales"></div>
     </section>
@@ -164,6 +177,14 @@ ctext('c-sinmeta', (c) => c.sin_meta_detalle || 'ninguna'); ctext('c-rango', (c)
 dash.onData(() => { const c = SE.corte(); const cierre = c && c.cierre === 'si';
   document.querySelectorAll('.se-cierre').forEach((p) => { p.hidden = !cierre; });
   document.querySelectorAll('.se-curso').forEach((p) => { p.hidden = cierre; }); });
+dash.draw('c-code', (el) => { const c = SE.corte(); el.textContent = c ? 'SE4-' + c.codigo + '-' + c.mes : 'SE4'; });
+dash.draw('c-estado', (el) => {
+  const c = SE.corte(); const d = dash.data('resumen'); const r = d.status === 'ok' ? d.data[0] : null;
+  if (!c || !r) { el.textContent = ''; el.className = 'se-pill'; return; }
+  const cierre = c.cierre === 'si';
+  const [lab, tone] = +r.actual >= +r.meta ? ['Completo', 'ok'] : cierre ? ['No llegó', 'warn'] : (+r.proyeccion >= +r.meta ? ['En curso', 'ok'] : ['Atención', 'warn']);
+  el.textContent = lab; el.className = 'se-pill se-pill--' + tone;
+});
 dash.draw('k-mes', (el) => { const c = SE.corte(); el.textContent = c ? fmtPct(+c.dia / +c.dias) : '—'; });
 dash.draw('k-dias', (el) => { const c = SE.corte(); el.textContent = c ? String(+c.dias - +c.dia) : '—'; });
 
@@ -226,8 +247,7 @@ dash.draw('fichas', (el) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'se-f' + (SE.abierta === r.estacion ? ' is-open' : '');
-    b.style.setProperty('--st', colVar[st]);
-    b.setAttribute('aria-expanded', SE.abierta === r.estacion ? 'true' : 'false');
+        b.setAttribute('aria-expanded', SE.abierta === r.estacion ? 'true' : 'false');
     const nm = document.createElement('div'); nm.className = 'se-f-n'; nm.textContent = r.estacion;
     nm.dataset.source = 'estaciones'; nm.dataset.field = 'estacion'; nm.dataset.where = where;
     const cn = document.createElement('div'); cn.className = 'se-f-c'; cn.textContent = r.concesionario;
@@ -238,7 +258,7 @@ dash.draw('fichas', (el) => {
     const vmm = document.createElement('span'); vmm.textContent = meta; vmm.dataset.source = 'estaciones'; vmm.dataset.field = 'meta'; vmm.dataset.where = where;
     vm.append(vmm);
     v.append(vd, vm);
-    const pill = document.createElement('span'); pill.className = 'se-pill'; pill.textContent = fmtPct(meta ? dic / meta : 0);
+    const pill = document.createElement('span'); pill.className = 'se-pill se-pill--' + st; pill.textContent = (dic === 0 ? 'Sin altas' : { ok: 'Completo', warn: 'En curso', bad: 'Atención' }[st]) + ' · ' + fmtPct(meta ? dic / meta : 0);
     row.append(v, pill);
     const mini = document.createElement('div'); mini.className = 'se-mini';
     const mf = document.createElement('div'); mf.style.width = Math.min(meta ? dic / meta : 0, 1) * 100 + '%'; mini.append(mf);
@@ -251,7 +271,7 @@ dash.draw('fichas', (el) => {
       .attr('x', (_, i) => i * bw + 3).attr('width', bw - 6)
       .attr('y', (d) => y(d)).attr('height', (d) => H - 2 - y(d))
       .attr('rx', 2)
-      .style('fill', (_, i) => i === vals.length - 1 ? colVar[st] : 'var(--cds-chart-muted)');
+      .style('fill', (_, i) => i === vals.length - 1 ? 'var(--brand-strong)' : 'var(--brand)');
     svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(meta)).attr('y2', y(meta))
       .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3').attr('vector-effect', 'non-scaling-stroke');
     b.append(nm, cn, row, mini, svg.node());
@@ -299,7 +319,7 @@ dash.draw('evol', (el) => {
   const tip = d3.select(el).append('div').attr('class', 'se-tip');
   svg.selectAll('rect.b').data(rows).join('rect').attr('class', 'b')
     .attr('x', (r) => x(r.m)).attr('width', x.bandwidth()).attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v)).attr('rx', 3)
-    .style('fill', (r) => r.mes === c.mes && c.cierre !== 'si' ? 'var(--cds-chart-muted)' : dash.colors[0])
+    .style('fill', (r) => r.mes === c.mes && c.cierre !== 'si' ? 'var(--cds-chart-muted)' : 'var(--brand-strong)')
     .on('pointermove', (ev, r) => {
       const [px, py] = d3.pointer(ev, el);
       tip.style('opacity', 1).style('left', Math.min(px + 10, W - 150) + 'px').style('top', (py - 40) + 'px')
@@ -327,7 +347,7 @@ dash.draw('rank', (el) => {
     .style('font-weight', (r) => r.n === yo ? '700' : null).style('fill', (r) => r.n === yo ? 'var(--color-fg)' : null)
     .text((r, i) => (i + 1) + '. ' + r.n);
   g.append('rect').attr('x', m.l).attr('y', 4).attr('height', rowH - 8).attr('rx', 3).attr('width', (r) => x(r.v) - m.l)
-    .style('fill', (r) => r.n === yo ? dash.colors[0] : 'var(--cds-chart-muted)')
+    .style('fill', (r) => r.n === yo ? 'var(--brand-strong)' : 'var(--accent)')
     .on('pointermove', (ev, r) => {
       const [px, py] = d3.pointer(ev, el);
       tip.style('opacity', 1).style('left', Math.min(px + 10, W - 170) + 'px').style('top', (py - 36) + 'px')

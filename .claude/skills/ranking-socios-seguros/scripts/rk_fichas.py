@@ -4,7 +4,7 @@ una por oficina (para los jefes, solo con datos de esa oficina) y una de la Divi
 Cada ficha es una columna de 428 px: arriba la FichaProyecto (código y estado, título, responsable,
 avance, hasta tres KPIs, fecha) y debajo las secciones de detalle."""
 import sys, os, json, re, html, unicodedata, datetime, argparse
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'lumen'))  # <repo>/lumen
 from lumen import css as lumen_css
 
 ap = argparse.ArgumentParser(); ap.add_argument('modelo'); ap.add_argument('out'); ap.add_argument('--fecha')

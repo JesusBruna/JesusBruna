@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ficha de UNA estación para WhatsApp (HTML 1080 px), desde el Excel de concesionarios.
+"""Ficha de UNA estación para WhatsApp, con el sistema de diseño Lumen (columna de 428 px), desde el Excel de concesionarios.
 
 Uso: python3 ficha_estacion.py <concesionarios.xlsx> <archivo.html> --cc 30180104 --dia 15 [--cierre] [--divisional ROS]
 Luego: node render_png.js <archivo.html> <archivo.png>
@@ -10,6 +10,8 @@ from collections import defaultdict
 import openpyxl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analizar import DIVS, MESES, ABR, fix, lindo
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'lumen'))  # <repo>/lumen
+from lumen import page, ficha, kpi, sec, chart, pct, E, num as fmt
 
 ap = argparse.ArgumentParser()
 ap.add_argument('xlsx'); ap.add_argument('out'); ap.add_argument('--cc', type=int, required=True)
@@ -38,63 +40,39 @@ filas_m = [r for r in ws.iter_rows(min_row=4, values_only=True) if r[0] == cod a
 metas = {r[1]: int(r[i_meta] or 0) for r in filas_m}
 nombres = {r[1]: r[2] for r in filas_m}
 meta = metas.get(a.cc, 0); nombre = lindo(nombres.get(a.cc) or dep)
-act = st[mes]; pct = act / meta if meta else 0; proy = round(act * dias / dia)
+act = st[mes]; pct_v = act / meta if meta else 0; proy = round(act * dias / dia)
 prev6 = meses[-7:-1]; prom = sum(st[p] for p in prev6) / 6
 # puesto entre estaciones con meta de la divisional, por % de avance
 ranking = sorted(metas, key=lambda c: -(por_cc.get(c, 0) / metas[c] if metas[c] else 0))
 puesto = ranking.index(a.cc) + 1 if a.cc in ranking else None
-col = '#2e9e4f' if pct >= 1 else ('#f0b429' if pct >= .5 else '#e5484d')
 cierre = dia == dias
-if pct >= 1: msg = f'🏆 <b>¡Meta cumplida!</b> Lleva {act} de {meta}' + ('' if cierre else f' y al ritmo actual cerraría en ~{proy}') + '. Es referencia para la Divisional.'
-elif act == 0 and prom >= 3: msg = f'🎯 <b>Este mes todavía sin altas</b>, cuando suele hacer {prom:.1f} por mes. Hay que recuperar el ritmo.'
+if meta and act >= meta: estado = ('Completo', 'ok')
+elif act == 0: estado = ('Sin altas', 'danger')
+elif cierre: estado = ('No llegó', 'warn')
+elif proy >= meta: estado = ('En curso', 'info')
+else: estado = ('Atención', 'warn')
+prom_t = f'{prom:.1f}'.replace('.', ',')
+if meta and act >= meta: msg = f'Meta cumplida: lleva {act} de {meta}' + ('' if cierre else f' y al ritmo actual cerraría en ~{proy}') + '. Es referencia para la Divisional.'
+elif act == 0 and prom >= 3: msg = f'Este mes todavía no tiene altas, cuando suele hacer {prom_t} por mes. Hay que recuperar el ritmo.'
 elif cierre: msg = f'Cerró {meta - act} por debajo de la meta.'
-elif proy >= meta: msg = f'👍 <b>Va bien:</b> al ritmo actual llega a la meta (~{proy}).'
-else: msg = f'⚠️ <b>Faltan {meta - act}</b> en {dias - dia} días para la meta.'
-E = html.escape
-mx = max([st[x] for x in meses] + [meta, 1])
-barras = ''.join(f'<div class="c"><span>{st[x]}</span><div style="height:{st[x] / mx * 230:.0f}px;background:{col if x == mes else "#b9c6da"}"></div><em>{ABR[int(x[5:]) - 1]}</em></div>' for x in meses)
-ml = meta / mx * 230
+elif proy >= meta: msg = f'Va bien: al ritmo actual llega a la meta (~{proy}).'
+else: msg = f'Faltan {meta - act} en {dias - dia} días para la meta.'
+fecha = f'{dia:02d}/{m:02d}/{y}'
+k1 = kpi('Altas', fmt(act), f'de {meta} de meta')
+k2 = kpi('Cierre' if cierre else 'Proyección', fmt(act) if cierre else f'~{proy}', 'del mes' if cierre else 'al ritmo actual')
+k3 = kpi('Puesto', f'{puesto}°' if puesto else '–', f'de {len(metas)} en la Divisional')
+cab = ficha(f'SE4-{a.cc}', estado, nombre, conc.title(), 'Avance de la meta', pct_v, [k1, k2, k3], fecha)
+evo = chart([st[x] for x in meses], [ABR[int(x[5:]) - 1].lower() for x in meses], meta=meta)
 vend = sorted(emp.items(), key=lambda kv: (-kv[1][mes], -sum(kv[1][p] for p in prev6)))
 vend = [(n, d) for n, d in vend if d[mes] or sum(d[p] for p in prev6)][:8]
-cab = ''.join(f'<th>{ABR[int(p[5:]) - 1]}</th>' for p in prev6[-5:]) + f'<th class="hl">{ABR[m - 1]}</th>'
-filas = ''.join(f'<tr><td class="nm">{E(n)}</td>' + ''.join(f'<td>{d[p] or "·"}</td>' for p in prev6[-5:]) + f'<td class="hl"><b>{d[mes] or "·"}</b></td></tr>' for n, d in vend)
-out = f'''<!doctype html><html><head><meta charset="utf-8"><style>
-*{{box-sizing:border-box}}body{{margin:0;width:1080px;font-family:"Inter","Segoe UI",Arial,sans-serif;background:#eef2f7;color:#14213d}}
-.top{{background:linear-gradient(130deg,#0f3266,#1f5fae 60%,#2f86d6);color:#fff;padding:52px 60px 44px;position:relative;overflow:hidden}}
-.top:after{{content:"";position:absolute;right:-90px;top:-90px;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.08)}}
-.ey{{font-size:23px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}}h1{{font-size:64px;margin:8px 0 4px;font-weight:800}}
-.cn{{font-size:28px;opacity:.9;margin-bottom:30px}}
-.big{{display:flex;align-items:baseline;gap:18px}}.big b{{font-size:150px;line-height:.9;font-weight:800}}.big span{{font-size:40px;opacity:.9}}
-.pill{{display:inline-block;margin-left:auto;align-self:center;background:{col};padding:10px 26px;border-radius:99px;font-size:34px;font-weight:800}}
-.bar{{position:relative;height:30px;border-radius:99px;background:rgba(255,255,255,.2);margin:30px 0 12px}}
-.bar>div{{height:100%;border-radius:99px;background:#ffd166;width:{min(pct, 1) * 100:.1f}%}}
-.bar>i{{position:absolute;left:{dia / dias * 100:.1f}%;top:-9px;bottom:-9px;width:4px;background:#fff;border-radius:2px}}
-.bl{{display:flex;justify-content:space-between;font-size:25px;opacity:.95}}
-.kp{{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:32px 60px 0}}
-.k{{background:#fff;border-radius:22px;padding:24px 28px;box-shadow:0 4px 14px rgba(20,33,61,.08)}}
-.k small{{font-size:23px;color:#5b6b85}}.k b{{display:block;font-size:60px;font-weight:800;margin:4px 0}}.k span{{font-size:21px;color:#5b6b85}}
-.box{{margin:24px 60px 0;background:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 4px 14px rgba(20,33,61,.08)}}
-.box h2{{margin:0 0 18px;font-size:30px}}.msg{{font-size:29px;line-height:1.4;margin:0}}
-.ch{{position:relative;display:flex;align-items:flex-end;gap:12px;height:300px;padding-top:20px}}
-.c{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}}
-.c div{{width:100%;border-radius:8px 8px 0 0;min-height:3px}}.c span{{font-size:22px;font-weight:700;margin-bottom:6px}}.c em{{font-style:normal;font-size:20px;color:#5b6b85;margin-top:8px}}
-.ml{{position:absolute;left:0;right:0;bottom:{ml + 36:.0f}px;border-top:3px dashed #8a97ad}}.ml b{{position:absolute;left:0;top:-34px;font-size:20px;color:#5b6b85;background:#fff;padding:0 6px}}
-table{{width:100%;border-collapse:collapse;font-size:25px}}th{{font-weight:600;color:#5b6b85;font-size:21px;text-transform:uppercase;padding:6px 8px;text-align:center}}
-td{{padding:10px 8px;text-align:center;border-top:1px solid #edf0f5}}td.nm{{text-align:left;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}}
-.hl{{background:#fff6dc}}.ft{{padding:24px 60px 38px;font-size:21px;color:#5b6b85}}
-</style></head><body>
-<div class="top"><div class="ey">Somos Equipo IV · Divisional {E(divnom)} · al {dia:02d}/{m:02d}</div>
-<h1>{E(nombre)}</h1><div class="cn">{E(conc.title())}</div>
-<div class="big"><b>{act}</b><span>de {meta} de meta</span><div class="pill">{pct:.0%}</div></div>
-<div class="bar"><div></div><i></i></div>
-<div class="bl"><span>Altas de {MESES[m - 1]}</span><span>{"Mes cerrado" if cierre else f"Mes transcurrido {dia / dias:.0%}"}</span></div></div>
-<div class="kp"><div class="k"><small>{"Cierre" if cierre else "Proyección"}</small><b>{act if cierre else "~" + str(proy)}</b><span>{"del mes" if cierre else "al ritmo actual"}</span></div>
-<div class="k"><small>Promedio</small><b>{prom:.1f}</b><span>por mes, últimos 6</span></div>
-<div class="k"><small>Puesto</small><b>{puesto}°</b><span>de {len(metas)} en la Divisional</span></div></div>
-<div class="box"><p class="msg">{msg}</p></div>
-<div class="box"><h2>Altas por mes</h2><div class="ch">{barras}<div class="ml"><b>meta {meta}</b></div></div></div>
-<div class="box"><h2>Vendedores</h2><table><tr><th style="text-align:left">Empleado</th>{cab}</tr>{filas}</table></div>
-<div class="ft">Fuente: informe Somos Equipo IV de Gestión Operativa al {dia:02d}/{m:02d}/{y}. Puesto según % de avance de la meta entre las estaciones con meta.</div>
-</body></html>'''
-open(a.out, 'w').write(out)
+cols = prev6[-5:] + [mes]
+cab_t = ''.join(f'<th class="label{" now" if p == mes else ""}">{ABR[int(p[5:]) - 1].lower()}</th>' for p in cols)
+filas = ''.join(f'<tr><td class="body-sm">{E(n)}</td>' + ''.join(f'<td class="body-sm{" now" if p == mes else ""}">{d[p] or "·"}</td>' for p in cols) + '</tr>' for n, d in vend)
+vt = f'<table><tr><th class="label">vendedor</th>{cab_t}</tr>{filas}</table>' if vend else '<p class="body muted">Sin vendedores con altas en los últimos 6 meses.</p>'
+body = [cab,
+        sec('Situación', f'<p class="body">{E(msg)}</p><p class="body-sm muted">Promedio de los últimos 6 meses: {prom_t} por mes.' + ('' if cierre else f' Pasó el {pct(dia / dias)} del mes.') + '</p>'),
+        sec('Altas por mes', evo, 'La línea punteada es la meta del mes actual.'),
+        sec('Vendedores', vt),
+        f'<p class="nota body-sm muted">Fuente: informe Somos Equipo IV de Gestión Operativa al {fecha}. El puesto es por % de avance de la meta entre las estaciones con meta de la Divisional.</p>']
+open(a.out, 'w').write(page(f'{nombre} – Somos Equipo IV', ''.join(body)))
 print(nombre, act, meta, puesto)
