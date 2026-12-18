@@ -5,8 +5,8 @@ con las personas que tienen cursos pendientes.
 Uso:
   python3 fichas_estaciones.py <resumen.json> <entrenamiento.json> <carpeta_salida>
 
-Genera una PNG por estación (1080x1350, apta para WhatsApp) y "Fichas estaciones dd-mm.pdf"
-con una página por estación. Incluye nombres de empleados (no de clientes): es para uso
+Genera, por estación, un PDF y una PNG sueltos (1080x1350, para mandar por WhatsApp) en pdf/ y png/,
+y además "Fichas estaciones dd-mm.pdf" con todas juntas. Incluye nombres de empleados (no de clientes): es para uso
 interno del gestor y los entrenadores, no para grupos amplios.
 """
 import json, sys, subprocess, os, re
@@ -137,20 +137,31 @@ html = out / "fichas.html"
 html.write_text(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><style>{CSS}</style></head>'
                 f'<body>{"".join(paginas)}</body></html>', encoding="utf-8")
 nombres = [nombre(m["nombre"]) for _, m in orden]
+# una HTML por estación, para sacar un PDF y una PNG sueltos de cada una
+hdir = out / "html"; hdir.mkdir(exist_ok=True)
+items = []
+for i, (pg, nm) in enumerate(zip(paginas, nombres), 1):
+    base = f"{i:02d} Ficha {nm} {fecha_arch}"
+    h = hdir / f"{i:02d}.html"
+    h.write_text(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><style>{CSS}</style></head>'
+                 f'<body>{pg}</body></html>', encoding="utf-8")
+    items.append([str(h.resolve()), base])
 js = r"""
 const {chromium}=require('playwright');(async()=>{
-const [html,dir,pdf,names]=[process.argv[1],process.argv[2],process.argv[3],JSON.parse(process.argv[4])];
+const [html,pdfdir,pngdir,pdf,items]=[process.argv[1],process.argv[2],process.argv[3],process.argv[4],JSON.parse(process.argv[5])];
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:2});
-await p.goto('file://'+html);await p.waitForTimeout(300);
-const pages=await p.$$('.page');
-for(let i=0;i<pages.length;i++){await pages[i].screenshot({path:dir+'/'+String(i+1).padStart(2,'0')+' '+names[i]+'.png'});}
-await p.pdf({path:pdf,width:'1080px',height:'1350px',printBackground:true,margin:{top:0,bottom:0,left:0,right:0}});
+const opt={width:'1080px',height:'1350px',printBackground:true,margin:{top:0,bottom:0,left:0,right:0}};
+for(const [h,base] of items){await p.goto('file://'+h);await p.waitForTimeout(150);
+  await p.pdf({...opt,path:pdfdir+'/'+base+'.pdf'});
+  await p.screenshot({path:pngdir+'/'+base+'.png'});}
+await p.goto('file://'+html);await p.waitForTimeout(300);await p.pdf({...opt,path:pdf});
 await b.close();})();
 """
+pdf_dir = out / "pdf"; pdf_dir.mkdir(exist_ok=True)
 png_dir = out / "png"; png_dir.mkdir(exist_ok=True)
 pdf = out / f"Fichas estaciones {fecha_arch}.pdf"
 env = dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
-subprocess.run(["node", "-e", js, str(html.resolve()), str(png_dir.resolve()), str(pdf.resolve()), json.dumps(nombres)],
-               check=True, env=env)
+subprocess.run(["node", "-e", js, str(html.resolve()), str(pdf_dir.resolve()), str(png_dir.resolve()), str(pdf.resolve()),
+                json.dumps(items)], check=True, env=env)
 print(pdf)
-print(png_dir, len(nombres), "fichas")
+print(pdf_dir, png_dir, len(nombres), "fichas")

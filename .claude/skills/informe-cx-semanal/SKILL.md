@@ -97,7 +97,7 @@ Imagen de 1080 px con las 25 estaciones de la divisional: Y-CX del año, último
 
 ### Fichas por estación
 
-`python3 scripts/fichas_estaciones.py datos/cx_<fecha>/resumen.json datos/cx_<fecha>/entrenamiento.json informes/cx_<fecha>/fichas` → una PNG por estación (1080x1350) y un PDF con las 25. Incluye nombres de empleados con cursos pendientes: es para el gestor y cada entrenador, no para el grupo general. Sin datos de clientes.
+`python3 scripts/fichas_estaciones.py datos/cx_<fecha>/resumen.json datos/cx_<fecha>/entrenamiento.json informes/cx_<fecha>/fichas` → por estación un PDF y una PNG sueltos (carpetas pdf/ y png/, 1080x1350, para WhatsApp) y un PDF con las 25 juntas. Incluye nombres de empleados con cursos pendientes: es para el gestor y cada entrenador, no para el grupo general. Sin datos de clientes.
 
 ### Cierre
 
