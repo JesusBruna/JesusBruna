@@ -87,6 +87,14 @@ cd informes/cx_$F && NODE_PATH=$(npm root -g) node ../../$SK/html_a_pdf.js "Info
 
 Trae KPIs, ranking con objetivo y 30 días, alertas, canales región contra red, negativos por tópico, evolución de la red, tabla por estación y reclasificación. El PDF sale en A4 apaisado, 3 páginas. Antes de entregarlo mirá las páginas como imagen (`pdftoppm -r 50 -png`). Como tiene datos YPF-Privado, entregalo con `SendUserFile` y no lo publiques como Artifact salvo que el usuario lo pida.
 
+### Placa de WhatsApp (grupo de entrenadores)
+
+```bash
+python3 $SK/placa_whatsapp.py datos/cx_$F/resumen.json datos/cx_$F/entrenamiento.json informes/cx_$F/placa --regiones datos/cx_$F/regiones.json
+```
+
+Imagen de 1080 px con las 25 estaciones de la divisional: Y-CX del año, últimos 30 días, puesto país y cursada +YPF. No lleva nombres de empleados ni comentarios de clientes. Mirala antes de mandarla y pasásela con `SendUserFile`, junto con un texto corto para WhatsApp.
+
 ### Cierre
 
 1. **Borrador de reclasificación** a `informes.im@ypf.com`, en HTML simple, con el resumen de lo que se pide. Avisale al usuario que tiene que adjuntar a mano el Excel de reclasificación, porque el conector no adjunta archivos.
