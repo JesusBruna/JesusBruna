@@ -13,7 +13,7 @@ Todos los meses Gerencia (Erica Maissonave) manda el ranking de socios y seguros
 
 El usuario es coordinador comercial, no programador: escribile en español rioplatense, entregale los PDF con SendUserFile (`display: "attach"`) y el link del borrador, nunca rutas del repo ni scripts. No envíes ningún mail.
 
-**Diseño:** todo visual sigue el sistema de diseño **Lumen** (https://claude.ai/artifact/PatuoAk98PzxQTrovyS5k4): menta y grafito, Sora y Plus Jakarta Sans, escala de espaciado `space-1…8`, radios `radius-*`; no se inventan colores ni tamaños. `lumen/tokens.json` y `lumen/bundle.css` (en la raíz del repo, compartidos con las otras skills) son copias del sistema: si Lumen cambia, volvé a leerlos con `read_file` del artifact y reemplazalos; `lumen/lumen.py` arma el CSS y los componentes. Cada ficha es una columna de 428 px: arriba la FichaProyecto en su orden fijo (código y estado, título, responsable, avance, hasta tres KPIs, fecha de actualización) y debajo las secciones de detalle. Pasale a `rk_fichas.py` la fecha del mail con `--fecha dd/mm/aaaa`.
+**Diseño:** las fichas mantienen el formato original (1080 px de ancho, encabezado, dos cuadros de Socios y Seguros, gráficos de evolución y tablas). Los colores y las tipografías son los del sistema **Lumen** (`lumen/` en la raíz del repo): menta y grafito, Sora para títulos y números, Plus Jakarta Sans para el texto. No inventes colores: usá solo los valores de los tokens que ya están en `rk_fichas.py`.
 
 **Excluidos:** los empleados listados en `config.json` (`excluir`) no aparecen en ninguna ficha; agregá o sacá nombres ahí cuando el usuario lo pida.
 
@@ -37,7 +37,7 @@ Controles (imprime `AVISO`): la suma de las oficinas de la Divisional tiene que 
 ## Paso 3: fichas y PDF
 
 ```bash
-python3 -I $SK/rk_fichas.py <scratchpad>/rk/modelo.json <scratchpad>/rk/fichas --fecha <dd/mm/aaaa del mail>
+python3 -I $SK/rk_fichas.py <scratchpad>/rk/modelo.json <scratchpad>/rk/fichas
 node $SK/render_pdf.js <scratchpad>/rk/fichas --jpg
 python3 -I $SK/rk_entrega.py <scratchpad>/rk/modelo.json <scratchpad>/rk/fichas <scratchpad>/rk/entrega
 ```
